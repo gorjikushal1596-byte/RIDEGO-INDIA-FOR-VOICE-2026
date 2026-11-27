@@ -1,25 +1,6 @@
-"""
-RideGo – voice-first ride assistant for elderly users (hackathon prototype)
-
-A local FastAPI backend that lets elderly people in India book simulated
-rides using simple voice commands in English, Hindi, or Telugu.
-
-Everything runs in-memory with mock data.  No external API keys, no paid
-services—just start the server and talk.
-
-Limitations of this prototype
------------------------------
-*  Sessions live in RAM and vanish when the process stops.
-*  Fares, drivers, and tracking links are randomly generated fakes.
-*  Intent classification uses hand-written regex, not ML.
-*  No real SMS / WhatsApp / push notifications are sent.
-
-Usage
------
-    pip install -r requirements.txt
-    python main.py              # starts on http://127.0.0.1:8000
-    open http://127.0.0.1:8000/docs   # interactive API explorer
-"""
+# main.py - RideGo Voice Ride Assistant (FastAPI backend)
+# In-memory booking engine supporting English, Hindi, and Telugu voice turns.
+# Built for elderly accessibility with high contrast cards & voice prompts.
 from __future__ import annotations
 
 import io
@@ -36,42 +17,39 @@ from fastapi import FastAPI, HTTPException, Query, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━ app setup ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# Initialize FastAPI application
 app = FastAPI(
     title="RideGo API",
-    description=(
-        "Local multilingual voice-first ride-booking assistant prototype. "
-        "Designed for elderly users in India.  All rides are simulated."
-    ),
+    description="Local voice ride booking prototype for elderly commuters",
     version="1.1.0",
 )
+
+# Allow frontend running on localhost:3000 / 5173
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],       # wide open for the local hackathon demo
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 SUPPORTED_LANGUAGES = {"en", "hi", "te"}
-SESSION_TTL_MINUTES = 30       # idle sessions are treated as expired
+SESSION_TTL_MINUTES = 30  # inactive sessions expire after 30 mins
 
 
-# ═══════════════════════════════ Pydantic models ═════════════════════════
-
+# State machine stages for the booking flow
 class RideState(str, Enum):
-    """Every possible step in the booking conversation."""
-    IDLE               = "IDLE"
+    IDLE = "IDLE"
     DESTINATION_CONFIRM = "DESTINATION_CONFIRM"
-    PICKUP_CONFIRM     = "PICKUP_CONFIRM"
-    RIDE_SELECT        = "RIDE_SELECT"
-    FINAL_APPROVAL     = "FINAL_APPROVAL"
-    BOOKED             = "BOOKED"
+    PICKUP_CONFIRM = "PICKUP_CONFIRM"
+    RIDE_SELECT = "RIDE_SELECT"
+    FINAL_APPROVAL = "FINAL_APPROVAL"
+    BOOKED = "BOOKED"
 
 
 class SessionStartRequest(BaseModel):
-    user_name: str       = Field(default="Guest", min_length=1, max_length=80)
-    language: str        = Field(default="en", pattern="^(en|hi|te)$")
+    user_name: str = Field(default="Guest", min_length=1, max_length=80)
+    language: str = Field(default="en", pattern="^(en|hi|te)$")
     pickup_location: str = Field(default="Home", max_length=160)
 
 
@@ -88,7 +66,8 @@ class VoiceIntentRequest(BaseModel):
 
 
 class VoiceIntentResponse(BaseModel):
-    intent: str  # "book_ride" | "emergency" | "call_family" | "info"
+    # intent type: book_ride, emergency, call_family, info
+    intent: str
     destinationName: str = ""
     destinationAddress: str = ""
     vehicleType: str = "Auto"
@@ -99,22 +78,22 @@ class VoiceIntentResponse(BaseModel):
 
 
 class VoiceTurnRequest(BaseModel):
-    """Either transcript or speechText must be non-empty."""
-    sessionId: str            = Field(min_length=1)
+    # accept either transcript or speechText depending on which STT module triggered
+    sessionId: str = Field(min_length=1)
     transcript: Optional[str] = Field(default=None, max_length=1000)
     speechText: Optional[str] = Field(default=None, max_length=1000)
-    currentLanguage: str      = Field(default="en", pattern="^(en|hi|te)$")
+    currentLanguage: str = Field(default="en", pattern="^(en|hi|te)$")
 
 
 class GuardianShareRequest(BaseModel):
-    sessionId: str     = Field(min_length=1)
-    guardian_name: str  = Field(min_length=1, max_length=80)
-    contact: str        = Field(min_length=1, max_length=120)
-    consent: bool       = True
+    sessionId: str = Field(min_length=1)
+    guardian_name: str = Field(min_length=1, max_length=80)
+    contact: str = Field(min_length=1, max_length=120)
+    consent: bool = True
 
 
 class RideOption(BaseModel):
-    """One simulated ride offer returned by the mock aggregator."""
+    # simulated aggregator ride tier
     ride_id: str
     vehicle: str
     fare_inr: int
@@ -126,18 +105,18 @@ class RideOption(BaseModel):
 
 
 class VisualCard(BaseModel):
-    """High-contrast UI card sent alongside every spoken response."""
+    # card schema sent to frontend along with speech
     type: str
     title: str
     message: str
     state: str
-    actions: List[str]           = Field(default_factory=list)
-    data: Dict[str, Any]         = Field(default_factory=dict)
+    actions: List[str] = Field(default_factory=list)
+    data: Dict[str, Any] = Field(default_factory=dict)
     accessibility: Dict[str, Any] = Field(default_factory=dict)
 
 
 class TurnResponse(BaseModel):
-    """Standard dual-payload reply for every voice turn."""
+    # standard response for audio / text turn
     sessionId: str
     state: RideState
     spoken_text: str
@@ -146,126 +125,118 @@ class TurnResponse(BaseModel):
 
 
 class SessionData(BaseModel):
-    """Full in-memory state for one conversation."""
+    # in-memory store per user session (cleared on restart)
     session_id: str
     user_name: str
     language: str
-    state: RideState                    = RideState.IDLE
-    pickup: str                         = "Home"
-    destination: Optional[str]          = None
+    state: RideState = RideState.IDLE
+    pickup: str = "Home"
+    destination: Optional[str] = None
     selected_ride: Optional[Dict[str, Any]] = None
-    ride_options: List[Dict[str, Any]]  = Field(default_factory=list)
-    booking: Optional[Dict[str, Any]]   = None
-    last_spoken: str                    = ""
-    created_at: str                     = ""
-    updated_at: str                     = ""
+    ride_options: List[Dict[str, Any]] = Field(default_factory=list)
+    booking: Optional[Dict[str, Any]] = None
+    last_spoken: str = ""
+    created_at: str = ""
+    updated_at: str = ""
 
 
-# ═════════════════════════════ i18n phrases ══════════════════════════════
-# Short, elder-friendly sentences.  One question per phrase.
-# {placeholders} are filled at runtime by say().
-
+# Localized audio prompts and text templates
 PHRASES: Dict[str, Dict[str, str]] = {
     "en": {
-        "welcome":        "Hello {name}! Welcome to RideGo. Where would you like to go today?",
+        "welcome": "Hello {name}! Welcome to RideGo. Where would you like to go today?",
         "ask_destination": "Please tell me your destination. For example, say 'Take me to the hospital.'",
-        "confirm_dest":   "You want to go to {destination}. Is that correct?",
+        "confirm_dest": "You want to go to {destination}. Is that correct?",
         "confirm_pickup": "Your pickup is set to {pickup}. Is that right?",
-        "ask_new_dest":   "Sure, where would you like to go instead?",
+        "ask_new_dest": "Sure, where would you like to go instead?",
         "ask_new_pickup": "No problem. Where should I pick you up?",
-        "show_options":   "Here are three ride choices. Which one do you prefer?",
-        "describe_auto":  "Auto rickshaw – cheapest and quickest. Fare: {fare} rupees, arrives in {eta} minutes.",
-        "describe_mini":  "Mini hatchback with AC. Fare: {fare} rupees, arrives in {eta} minutes.",
+        "show_options": "Here are three ride choices. Which one do you prefer?",
+        "describe_auto": "Auto rickshaw – cheapest and quickest. Fare: {fare} rupees, arrives in {eta} minutes.",
+        "describe_mini": "Mini hatchback with AC. Fare: {fare} rupees, arrives in {eta} minutes.",
         "describe_sedan": "Sedan with AC and extra legroom. Fare: {fare} rupees, arrives in {eta} minutes.",
-        "approval":       "{vehicle} from {pickup} to {destination}. Fare is {fare} rupees. The driver will arrive in about {eta} minutes. Shall I confirm this ride?",
-        "booked":         "Your demo ride is booked! Driver {driver} in vehicle {vehicle_num} is on the way. Stay safe!",
-        "cancelled":      "No problem, I have cancelled everything. Say a destination whenever you are ready.",
+        "approval": "{vehicle} from {pickup} to {destination}. Fare is {fare} rupees. The driver will arrive in about {eta} minutes. Shall I confirm this ride?",
+        "booked": "Your demo ride is booked! Driver {driver} in vehicle {vehicle_num} is on the way. Stay safe!",
+        "cancelled": "No problem, I have cancelled everything. Say a destination whenever you are ready.",
         "not_understood": "Sorry, I did not catch that. Could you please say it again slowly?",
-        "clarify":        "I am not quite sure what you mean. Could you rephrase that for me?",
-        "help_idle":      "Just tell me where you want to go. For example, 'Take me to the railway station.'",
-        "help_dest":      "Please say Yes if the destination is correct, or tell me a new destination.",
-        "help_pickup":    "Say Yes to keep the current pickup, or tell me a new pickup address.",
-        "help_ride":      "Choose a ride by saying Auto, Mini, or Sedan. I will explain each one if you want.",
-        "help_approval":  "Say Confirm to book this ride, or say Cancel to start over.",
-        "help_booked":    "Your ride is booked. You can share it with a family member or start a new booking.",
-        "repeat":         "Let me repeat: {message}",
+        "clarify": "I am not quite sure what you mean. Could you rephrase that for me?",
+        "help_idle": "Just tell me where you want to go. For example, 'Take me to the railway station.'",
+        "help_dest": "Please say Yes if the destination is correct, or tell me a new destination.",
+        "help_pickup": "Say Yes to keep the current pickup, or tell me a new pickup address.",
+        "help_ride": "Choose a ride by saying Auto, Mini, or Sedan. I will explain each one if you want.",
+        "help_approval": "Say Confirm to book this ride, or say Cancel to start over.",
+        "help_booked": "Your ride is booked. You can share it with a family member or start a new booking.",
+        "repeat": "Let me repeat: {message}",
         "already_booked": "You already have a booking in this session. Start a new session for another ride.",
-        "reset_done":     "Session reset. Where would you like to go?",
-        "lang_switched":  "Language changed to English.",
+        "reset_done": "Session reset. Where would you like to go?",
+        "lang_switched": "Language changed to English.",
         "recommend_cheap": "The cheapest option is the {vehicle} at {fare} rupees.",
         "recommend_comfort": "The most comfortable option is the {vehicle} at {fare} rupees.",
-        "rejection":      "No worries. What would you like to change?",
+        "rejection": "No worries. What would you like to change?",
     },
     "hi": {
-        "welcome":        "नमस्ते {name}! RideGo में आपका स्वागत है। आज आप कहाँ जाना चाहेंगे?",
+        "welcome": "नमस्ते {name}! RideGo में आपका स्वागत है। आज आप कहाँ जाना चाहेंगे?",
         "ask_destination": "कृपया अपनी मंजिल बताएँ। जैसे, 'मुझे अस्पताल ले चलो।'",
-        "confirm_dest":   "आप {destination} जाना चाहते हैं। क्या यह सही है?",
+        "confirm_dest": "आप {destination} जाना चाहते हैं। क्या यह सही है?",
         "confirm_pickup": "आपका पिकअप {pickup} है। क्या यह ठीक है?",
-        "ask_new_dest":   "ठीक है, आप कहाँ जाना चाहेंगे?",
+        "ask_new_dest": "ठीक है, आप कहाँ जाना चाहेंगे?",
         "ask_new_pickup": "कोई बात नहीं। आपको कहाँ से उठाना चाहिए?",
-        "show_options":   "तीन सवारी विकल्प हैं। कौन सा चुनेंगे?",
-        "describe_auto":  "ऑटो रिक्शा – सबसे सस्ता। किराया: {fare} रुपये, {eta} मिनट में आएगा।",
-        "describe_mini":  "मिनी हैचबैक, AC के साथ। किराया: {fare} रुपये, {eta} मिनट में आएगा।",
+        "show_options": "तीन सवारी विकल्प हैं। कौन सा चुनेंगे?",
+        "describe_auto": "ऑटो रिक्शा – सबसे सस्ता। किराया: {fare} रुपये, {eta} मिनट में आएगा।",
+        "describe_mini": "मिनी हैचबैक, AC के साथ। किराया: {fare} रुपये, {eta} मिनट में आएगा।",
         "describe_sedan": "सेडान, AC और ज्यादा जगह। किराया: {fare} रुपये, {eta} मिनट में आएगा।",
-        "approval":       "{vehicle}, {pickup} से {destination} तक। किराया {fare} रुपये है। ड्राइवर करीब {eta} मिनट में आएगा। बुक करूँ?",
-        "booked":         "बुकिंग हो गई! ड्राइवर {driver}, गाड़ी नंबर {vehicle_num}, रास्ते में हैं। ध्यान रखें!",
-        "cancelled":      "कोई बात नहीं, सब रद्द कर दिया। जब चाहें मंजिल बताएँ।",
+        "approval": "{vehicle}, {pickup} से {destination} तक। किराया {fare} रुपये है। ड्राइवर करीब {eta} मिनट में आएगा। बुक करूँ?",
+        "booked": "बुकिंग हो गई! ड्राइवर {driver}, गाड़ी नंबर {vehicle_num}, रास्ते में हैं। ध्यान रखें!",
+        "cancelled": "कोई बात नहीं, सब रद्द कर दिया। जब चाहें मंजिल बताएँ।",
         "not_understood": "माफ़ कीजिए, समझ नहीं आया। क्या आप धीरे से फिर बोल सकते हैं?",
-        "clarify":        "मुझे पूरा समझ नहीं आया। कृपया दोबारा बताएँ।",
-        "help_idle":      "बस बताइए कहाँ जाना है। जैसे, 'मुझे रेलवे स्टेशन ले चलो।'",
-        "help_dest":      "अगर मंजिल सही है तो 'हाँ' कहें, या नई मंजिल बताएँ।",
-        "help_pickup":    "'हाँ' कहें अगर पिकअप सही है, या नया पता बताएँ।",
-        "help_ride":      "ऑटो, मिनी, या सेडान में से चुनें। मैं हर एक समझा सकता हूँ।",
-        "help_approval":  "बुक करने के लिए 'कन्फर्म' कहें, या 'कैंसल' कहें।",
-        "help_booked":    "बुकिंग हो चुकी है। परिवार को शेयर कर सकते हैं या नई बुकिंग शुरू करें।",
-        "repeat":         "फिर से सुनिए: {message}",
+        "clarify": "मुझे पूरा समझ नहीं आया। कृपया दोबारा बताएँ।",
+        "help_idle": "बस बताइए कहाँ जाना है। जैसे, 'मुझे रेलवे स्टेशन ले चलो।'",
+        "help_dest": "अगर मंजिल सही है तो 'हाँ' कहें, या नई मंजिल बताएँ।",
+        "help_pickup": "'हाँ' कहें अगर पिकअप सही है, या नया पता बताएँ।",
+        "help_ride": "ऑटो, मिनी, या सेडान में से चुनें। मैं हर एक समझा सकता हूँ।",
+        "help_approval": "बुक करने के लिए 'कन्फर्म' कहें, या 'कैंसल' कहें।",
+        "help_booked": "बुकिंग हो चुकी है। परिवार को शेयर कर सकते हैं या नई बुकिंग शुरू करें।",
+        "repeat": "फिर से सुनिए: {message}",
         "already_booked": "इस सत्र में पहले से बुकिंग है। नई बुकिंग के लिए नया सत्र शुरू करें।",
-        "reset_done":     "सत्र रीसेट हो गया। कहाँ जाना चाहेंगे?",
-        "lang_switched":  "भाषा हिंदी में बदल दी गई।",
+        "reset_done": "सत्र रीसेट हो गया। कहाँ जाना चाहेंगे?",
+        "lang_switched": "भाषा हिंदी में बदल दी गई।",
         "recommend_cheap": "सबसे सस्ता विकल्प {vehicle} है, किराया {fare} रुपये।",
         "recommend_comfort": "सबसे आरामदायक विकल्प {vehicle} है, किराया {fare} रुपये।",
-        "rejection":      "कोई बात नहीं। आप क्या बदलना चाहेंगे?",
+        "rejection": "कोई बात नहीं। आप क्या बदलना चाहेंगे?",
     },
     "te": {
-        "welcome":        "నమస్కారం {name}! RideGo కి స్వాగతం. ఈ రోజు ఎక్కడికి వెళ్ళాలి?",
+        "welcome": "నమస్కారం {name}! RideGo కి స్వాగతం. ఈ రోజు ఎక్కడికి వెళ్ళాలి?",
         "ask_destination": "దయచేసి మీ గమ్యస్థానం చెప్పండి. ఉదాహరణకు, 'నన్ను హాస్పిటల్‌కి తీసుకెళ్ళు.'",
-        "confirm_dest":   "మీరు {destination} కి వెళ్ళాలనుకుంటున్నారు. ఇది కరెక్ట్ ఆ?",
+        "confirm_dest": "మీరు {destination} కి వెళ్ళాలనుకుంటున్నారు. ఇది కరెక్ట్ ఆ?",
         "confirm_pickup": "మీ పికప్ {pickup} గా సెట్ చేశాం. ఇది ఓకే నా?",
-        "ask_new_dest":   "సరే, ఎక్కడికి వెళ్ళాలనుకుంటున్నారు?",
+        "ask_new_dest": "సరే, ఎక్కడికి వెళ్ళాలనుకుంటున్నారు?",
         "ask_new_pickup": "పర్లేదు. ఎక్కడ నుండి పిక్ అప్ చేయాలి?",
-        "show_options":   "మూడు రైడ్ ఆప్షన్లు ఉన్నాయి. ఏది ఇష్టం?",
-        "describe_auto":  "ఆటో రిక్షా – అతి తక్కువ ధర. ఛార్జ్: {fare} రూపాయలు, {eta} నిమిషాల్లో వస్తుంది.",
-        "describe_mini":  "మినీ హ్యాచ్‌బ్యాక్, AC తో. ఛార్జ్: {fare} రూపాయలు, {eta} నిమిషాల్లో వస్తుంది.",
+        "show_options": "మూడు రైడ్ ఆప్షన్లు ఉన్నాయి. ఏది ఇష్టం?",
+        "describe_auto": "ఆటో రిక్షా – అతి తక్కువ ధర. ఛార్జ్: {fare} రూపాయలు, {eta} నిమిషాల్లో వస్తుంది.",
+        "describe_mini": "మినీ హ్యాచ్‌బ్యాక్, AC తో. ఛార్జ్: {fare} రూపాయలు, {eta} నిమిషాల్లో వస్తుంది.",
         "describe_sedan": "సెడాన్, AC మరియు ఎక్కువ స్థలం. ఛార్జ్: {fare} రూపాయలు, {eta} నిమిషాల్లో వస్తుంది.",
-        "approval":       "{vehicle}, {pickup} నుండి {destination} కి. ఛార్జ్ {fare} రూపాయలు. డ్రైవర్ దాదాపు {eta} నిమిషాల్లో వస్తారు. బుక్ చేయమంటారా?",
-        "booked":         "బుకింగ్ అయింది! డ్రైవర్ {driver}, వాహనం {vehicle_num}, దారిలో ఉన్నారు. జాగ్రత్త!",
-        "cancelled":      "పర్లేదు, అంతా రద్దు చేశాం. మీకు రెడీ అయినప్పుడు గమ్యం చెప్పండి.",
+        "approval": "{vehicle}, {pickup} నుండి {destination} కి. ఛార్జ్ {fare} రూపాయలు. డ్రైవర్ దాదాపు {eta} నిమిషాల్లో వస్తారు. బుక్ చేయమంటారా?",
+        "booked": "బుకింగ్ అయింది! డ్రైవర్ {driver}, వాహనం {vehicle_num}, దారిలో ఉన్నారు. జాగ్రత్త!",
+        "cancelled": "పర్లేదు, అంతా రద్దు చేశాం. మీకు రెడీ అయినప్పుడు గమ్యం చెప్పండి.",
         "not_understood": "క్షమించండి, అర్థం కాలేదు. దయచేసి నెమ్మదిగా మళ్ళీ చెప్పగలరా?",
-        "clarify":        "నాకు పూర్తిగా అర్థం కాలేదు. దయచేసి మరోసారి చెప్పండి.",
-        "help_idle":      "ఎక్కడికి వెళ్ళాలో చెప్పండి. ఉదాహరణకు, 'నన్ను రైల్వే స్టేషన్‌కి తీసుకెళ్ళు.'",
-        "help_dest":      "గమ్యం సరైనదైతే 'అవును' చెప్పండి, లేదా కొత్త గమ్యం చెప్పండి.",
-        "help_pickup":    "పికప్ సరైనదైతే 'అవును' చెప్పండి, లేదా కొత్త అడ్రస్ చెప్పండి.",
-        "help_ride":      "ఆటో, మినీ, లేదా సెడాన్ ఎంచుకోండి. ప్రతిదాన్ని వివరిస్తాను.",
-        "help_approval":  "రైడ్ బుక్ చేయడానికి 'కన్ఫర్మ్' చెప్పండి, లేదా 'కాన్సిల్' చెప్పండి.",
-        "help_booked":    "బుకింగ్ అయింది. కుటుంబానికి షేర్ చేయవచ్చు లేదా కొత్త బుకింగ్ చేయవచ్చు.",
-        "repeat":         "మళ్ళీ చెబుతాను: {message}",
+        "clarify": "నాకు పూర్తిగా అర్థం కాలేదు. దయచేసి మరోసారి చెప్పండి.",
+        "help_idle": "ఎక్కడికి వెళ్ళాలో చెప్పండి. ఉదాహరణకు, 'నన్ను రైల్వే స్టేషన్‌కి తీసుకెళ్ళు.'",
+        "help_dest": "గమ్యం సరైనదైతే 'అవును' చెప్పండి, లేదా కొత్త గమ్యం చెప్పండి.",
+        "help_pickup": "పికప్ సరైనదైతే 'అవును' చెప్పండి, లేదా కొత్త అడ్రస్ చెప్పండి.",
+        "help_ride": "ఆటో, మినీ, లేదా సెడాన్ ఎంచుకోండి. ప్రతిదాన్ని వివరిస్తాను.",
+        "help_approval": "రైడ్ బుక్ చేయడానికి 'కన్ఫర్మ్' చెప్పండి, లేదా 'కాన్సిల్' చెప్పండి.",
+        "help_booked": "బుకింగ్ అయింది. కుటుంబానికి షేర్ చేయవచ్చు లేదా కొత్త బుకింగ్ చేయవచ్చు.",
+        "repeat": "మళ్ళీ చెబుతాను: {message}",
         "already_booked": "ఈ సెషన్‌లో ఇప్పటికే బుకింగ్ ఉంది. మరొక రైడ్ కోసం కొత్త సెషన్ ప్రారంభించండి.",
-        "reset_done":     "సెషన్ రీసెట్ అయింది. ఎక్కడికి వెళ్ళాలి?",
-        "lang_switched":  "భాష తెలుగులోకి మారింది.",
+        "reset_done": "సెషన్ రీసెట్ అయింది. ఎక్కడికి వెళ్ళాలి?",
+        "lang_switched": "భాష తెలుగులోకి మారింది.",
         "recommend_cheap": "అతి తక్కువ ధర ఆప్షన్ {vehicle}, ఛార్జ్ {fare} రూపాయలు.",
         "recommend_comfort": "అత్యంత సుఖమైన ఆప్షన్ {vehicle}, ఛార్జ్ {fare} రూపాయలు.",
-        "rejection":      "పర్లేదు. ఏం మార్చాలనుకుంటున్నారు?",
+        "rejection": "పర్లేదు. ఏం మార్చాలనుకుంటున్నారు?",
     },
 }
 
 
 def say(lang: str, key: str, **kwargs: Any) -> str:
-    """Look up a translated phrase and fill its placeholders.
-
-    Falls back to English when the requested language or key is missing.
-    If a placeholder is absent from kwargs the raw template is returned
-    rather than crashing—elderly users should never see a stack trace.
-    """
+    # safe template lookup with fallback to english
     phrases = PHRASES.get(lang, PHRASES["en"])
     template = phrases.get(key, PHRASES["en"].get(key, ""))
     try:
@@ -274,80 +245,70 @@ def say(lang: str, key: str, **kwargs: Any) -> str:
         return template
 
 
-# ═══════════════════════════ intent engine ═══════════════════════════════
-# Confidence-based, multilingual, regex-only intent classifier.
-# No ML models, no API keys.  Good enough for the demo.
-
+# Intent classifier result container
 class IntentResult:
-    """Lightweight container for a classified intent."""
     __slots__ = ("type", "confidence", "value")
 
-    def __init__(self, itype: str, confidence: float,
-                 value: Optional[str] = None):
+    def __init__(self, itype: str, confidence: float, value: Optional[str] = None):
         self.type = itype
         self.confidence = confidence
-        self.value = value           # extracted destination, vehicle, lang…
+        self.value = value
 
     def __repr__(self) -> str:
         return f"Intent({self.type}, {self.confidence:.2f}, {self.value!r})"
 
 
 class IntentEngine:
-    """Score every possible intent, return the strongest one.
+    # Multilingual rule-based intent parser for EN, HI, TE.
+    # Scores intents with confidence 0.0 to 1.0 based on matched patterns.
 
-    Confidence thresholds used by the booking flow:
-        >= 0.70  →  act on the intent
-        0.40–0.69  →  ask the user to clarify
-        < 0.40  →  treat as not-understood
-    """
-
-    # ---- cancellation patterns (all three languages) ----
+    # Cancel patterns (English, Hindi, Telugu)
     _cancel_en = re.compile(
-        r"\b(cancel|nevermind|never\s*mind|abort|quit|no\s*thanks"
-        r"|forget\s*it|don'?t\s*book|stop)\b", re.I)
+        r"\b(cancel|nevermind|never\s*mind|abort|quit|no\s*thanks|forget\s*it|don'?t\s*book|stop)\b",
+        re.I,
+    )
     _cancel_hi = re.compile(
-        r"(रद्द|कैंसल|बंद\s*करो|नहीं\s*चाहिए|मत\s*करो|रहने\s*दो|बुकिंग\s*छोड़\s*दो)", re.I)
+        r"(रद्द|कैंसल|बंद\s*करो|नहीं\s*चाहिए|मत\s*करो|रहने\s*दो|बुकिंग\s*छोड़\s*दो)",
+        re.I,
+    )
     _cancel_te = re.compile(
-        r"(రద్దు|కాన్సిల్|ఆపండి|వద్దు|ఆపు|చేయవద్దు)", re.I)
+        r"(రద్దు|కాన్సిల్|ఆపండి|వద్దు|ఆపు|చేయవద్దు)",
+        re.I,
+    )
 
-    # ---- confirmation ----
+    # Confirm patterns
     _confirm_en = re.compile(
-        r"\b(yes|yeah|yep|yup|sure|confirm|correct|right|ok(ay)?|go\s*ahead"
-        r"|book\s*(it)?|do\s*it|absolutely|definitely|please)\b", re.I)
+        r"\b(yes|yeah|yep|yup|sure|confirm|correct|right|ok(ay)?|go\s*ahead|book\s*(it)?|do\s*it|absolutely|definitely|please)\b",
+        re.I,
+    )
     _confirm_hi = re.compile(
-        r"(हाँ|हां|जी|जी\s*हाँ|ठीक\s*है|सही|बिल्कुल|ओके|हो|कर\s*दो"
-        r"|बुक\s*करो|कन्फर्म)", re.I)
+        r"(हाँ|हां|जी|जी\s*हाँ|ठीक\s*है|सही|बिल्कुल|ओके|हो|कर\s*दो|बुक\s*करो|कन्फर्म)",
+        re.I,
+    )
     _confirm_te = re.compile(
-        r"(అవును|సరే|ఓకే|కరెక్ట్|అది\s*సరే|బుక్\s*చేయండి|కన్ఫర్మ్"
-        r"|చేయండి)", re.I)
+        r"(అవును|సరే|ఓకే|కరెక్ట్|అది\s*సరే|బుక్\s*చేయండి|కన్ఫర్మ్|చేయండి)",
+        re.I,
+    )
 
-    # ---- rejection (not cancel—just "no, that's wrong") ----
-    _reject_en = re.compile(
-        r"\b(no|nope|nah|wrong|incorrect|not\s*right|change)\b", re.I)
-    _reject_hi = re.compile(
-        r"(नहीं|ना|गलत|यह\s*नहीं|बदलो|बदल\s*दो)", re.I)
-    _reject_te = re.compile(
-        r"(కాదు|లేదు|తప్పు|మార్చండి|మార్చు)", re.I)
+    # Rejection keywords ("no, not that")
+    _reject_en = re.compile(r"\b(no|nope|nah|wrong|incorrect|not\s*right|change)\b", re.I)
+    _reject_hi = re.compile(r"(नहीं|ना|गलत|यह\s*नहीं|बदलो|बदल\s*दो)", re.I)
+    _reject_te = re.compile(r"(కాదు|లేదు|తప్పు|మార్చండి|మార్చు)", re.I)
 
-    # ---- help ----
-    _help_en = re.compile(
-        r"\b(help|what\s*do\s*i\s*(do|say)|how|guide|explain|options)\b", re.I)
-    _help_hi = re.compile(
-        r"(मदद|सहायता|क्या\s*करूँ|कैसे|समझाओ|बताओ)", re.I)
-    _help_te = re.compile(
-        r"(సహాయం|హెల్ప్|ఏం\s*చేయాలి|ఎలా|వివరించు|చెప్పండి)", re.I)
+    # Help patterns
+    _help_en = re.compile(r"\b(help|what\s*do\s*i\s*(do|say)|how|guide|explain|options)\b", re.I)
+    _help_hi = re.compile(r"(मदद|सहायता|क्या\s*करूँ|कैसे|समझाओ|बताओ)", re.I)
+    _help_te = re.compile(r"(సహాయం|హెల్ప్|ఏం\s*చేయాలి|ఎలా|వివరించు|చెప్పండి)", re.I)
 
-    # ---- repeat ----
+    # Repeat request patterns
     _repeat_en = re.compile(
-        r"\b(repeat|say\s*again|come\s*again|pardon|what|sorry\s*what"
-        r"|once\s*more|didn'?t\s*(hear|catch|get))\b", re.I)
-    _repeat_hi = re.compile(
-        r"(फिर\s*से|दोबारा|दुबारा|क्या\s*बोला|समझ\s*नहीं\s*आया"
-        r"|एक\s*बार\s*और)", re.I)
-    _repeat_te = re.compile(
-        r"(మళ్ళీ|మళ్లీ|ఏమన్నారు|అర్థం\s*కాలేదు|ఇంకోసారి)", re.I)
+        r"\b(repeat|say\s*again|come\s*again|pardon|what|sorry\s*what|once\s*more|didn'?t\s*(hear|catch|get))\b",
+        re.I,
+    )
+    _repeat_hi = re.compile(r"(फिर\s*से|दोबारा|दुबारा|क्या\s*बोला|समझ\s*नहीं\s*आया|एक\s*बार\s*और)", re.I)
+    _repeat_te = re.compile(r"(మళ్ళీ|మళ్లీ|ఏమన్నారు|అర్థం\s*కాలేదు|ఇంకోసారి)", re.I)
 
-    # ---- language switch ----
+    # Language switcher
     _lang_switch = re.compile(
         r"\b(?:speak\s+in\s+|switch\s+to\s+|change\s+(?:to\s+)?language\s+)?"
         r"(english|hindi|telugu)\b"
@@ -357,67 +318,51 @@ class IntentEngine:
         re.I,
     )
 
-    # ---- destination extraction ----
+    # Destination regexes
     _dest_en = [
-        re.compile(r"(?:go\s+to|take\s+me\s+to|drop\s+(?:me\s+)?(?:at|to)"
-                   r"|head\s+to|drive\s+to|i\s+want\s+to\s+go\s+to"
-                   r"|going\s+to)\s+(.+)", re.I),
+        re.compile(
+            r"(?:go\s+to|take\s+me\s+to|drop\s+(?:me\s+)?(?:at|to)|head\s+to|drive\s+to|i\s+want\s+to\s+go\s+to|going\s+to)\s+(.+)",
+            re.I,
+        ),
     ]
     _dest_hi = [
-        re.compile(r"(?:मुझे|हमें|मैं)\s+(.+?)\s+(?:जाना\s*है|ले\s*चलो"
-                   r"|छोड़\s*दो|पहुँचना\s*है)", re.I),
+        re.compile(r"(?:मुझे|हमें|मैं)\s+(.+?)\s+(?:जाना\s*है|ले\s*चलो|छोड़\s*दो|पहुँचना\s*है)", re.I),
         re.compile(r"(.+?)\s+(?:चलो|ले\s*चलो|जाना\s*है)", re.I),
     ]
     _dest_te = [
-        re.compile(r"(?:నాకు|నన్ను|మాకు)\s+(.+?)\s+(?:కి|కు)\s*"
-                   r"(?:వెళ్ళాలి|వెళ్లాలి|తీసుకెళ్ళు|తీసుకెళ్లు"
-                   r"|పోవాలి)", re.I),
-        re.compile(r"(.+?)\s+(?:కి|కు)\s+(?:వెళ్ళాలి|వెళ్లాలి"
-                   r"|తీసుకెళ్ళు|పోవాలి)", re.I),
+        re.compile(r"(?:నాకు|నన్ను|మాకు)\s+(.+?)\s+(?:కి|కు)\s*(?:వెళ్ళాలి|వెళ్లాలి|తీసుకెళ్ళు|తీసుకెళ్లు|పోవాలి)", re.I),
+        re.compile(r"(.+?)\s+(?:కి|కు)\s+(?:వెళ్ళాలి|వెళ్లాలి|తీసుకెళ్ళు|పోవాలి)", re.I),
     ]
 
-    # ---- destination correction (change but maybe no new place) ----
-    _dest_change_en = re.compile(
-        r"\b(?:change|update|switch)\s+(?:my\s+)?destination"
-        r"(?:\s+(?:to\s+)?(.+))?", re.I)
-    _dest_change_hi = re.compile(
-        r"(?:मंजिल|डेस्टिनेशन|गंतव्य)\s*(?:बदल\s*दो|बदलो|बदल\s*दीजिए)"
-        r"(?:\s+(.+))?", re.I)
-    _dest_change_te = re.compile(
-        r"(?:గమ్యం|డెస్టినేషన్)\s*(?:మార్చండి|మార్చు)"
-        r"(?:\s+(.+))?", re.I)
+    # Destination update commands
+    _dest_change_en = re.compile(r"\b(?:change|update|switch)\s+(?:my\s+)?destination(?:\s+(?:to\s+)?(.+))?", re.I)
+    _dest_change_hi = re.compile(r"(?:मंजिल|डेस्टिनेशन|गंतव्य)\s*(?:बदल\s*दो|बदलो|बदल\s*दीजिए)(?:\s+(.+))?", re.I)
+    _dest_change_te = re.compile(r"(?:గమ్యం|డెస్టినేషన్)\s*(?:మార్చండి|మార్చు)(?:\s+(.+))?", re.I)
 
-    # ---- pickup correction ----
-    _pickup_change_en = re.compile(
-        r"\b(?:change|update|switch)\s+(?:my\s+)?pick\s*up"
-        r"(?:\s+to\s+(.+))?", re.I)
-    _pickup_change_hi = re.compile(
-        r"(?:पिकअप|पिक\s*अप)\s*(?:बदल\s*दो|बदलो|स्थान\s*बदल\s*दीजिए)"
-        r"(?:\s+(.+))?", re.I)
-    _pickup_change_te = re.compile(
-        r"(?:పికప్)\s*(?:ప్రదేశాన్ని\s*)?(?:మార్చండి|మార్చు)"
-        r"(?:\s+(.+))?", re.I)
+    # Pickup update commands
+    _pickup_change_en = re.compile(r"\b(?:change|update|switch)\s+(?:my\s+)?pick\s*up(?:\s+to\s+(.+))?", re.I)
+    _pickup_change_hi = re.compile(r"(?:पिकअप|पिक\s*अप)\s*(?:बदल\s*दो|बदलो|स्थान\s*बदल\s*दीजिए)(?:\s+(.+))?", re.I)
+    _pickup_change_te = re.compile(r"(?:పికప్)\s*(?:ప్రదేశాన్ని\s*)?(?:మార్చండి|మార్చు)(?:\s+(.+))?", re.I)
 
-    # ---- ride preference keywords ----
+    # Ride type keywords
     _vehicle_map: Dict[str, str] = {
-        # English
-        "auto": "Auto", "rickshaw": "Auto", "tuk tuk": "Auto",
+        "auto": "Auto",
+        "rickshaw": "Auto",
+        "tuk tuk": "Auto",
         "three wheeler": "Auto",
-        "mini": "Mini", "small": "Mini", "hatchback": "Mini",
-        "sedan": "Sedan", "car": "Sedan", "big": "Sedan",
+        "mini": "Mini",
+        "small": "Mini",
+        "hatchback": "Mini",
+        "sedan": "Sedan",
+        "car": "Sedan",
+        "big": "Sedan",
         "large": "Sedan",
     }
-    _cheap_re = re.compile(
-        r"\b(cheap|cheapest|affordable|budget|sasti|sasta"
-        r"|कम\s*पैसे|सस्ती|सस्ता|తక్కువ\s*ధర|చౌక)\b", re.I)
-    _comfort_re = re.compile(
-        r"\b(comfort|comfortable|spacious|luxury|badi\s*gaadi"
-        r"|आरामदायक|बड़ी\s*गाड़ी|సుఖంగా|పెద్ద\s*కారు)\b", re.I)
+    _cheap_re = re.compile(r"\b(cheap|cheapest|affordable|budget|sasti|sasta|कम\s*पैसे|सस्ती|सस्ता|తక్కువ\s*ధర|చౌక)\b", re.I)
+    _comfort_re = re.compile(r"\b(comfort|comfortable|spacious|luxury|badi\s*gaadi|आरामदायक|बड़ी\s*गाड़ी|సుఖంగా|పెద్ద\s*కారు)\b", re.I)
 
-    # ───────── public API ─────────
-
+    # Main classification entry point
     def classify(self, text: str, language: str) -> IntentResult:
-        """Return the highest-confidence intent for the given input."""
         normed = self.normalize(text)
         best = IntentResult("unknown", 0.0)
 
@@ -442,8 +387,7 @@ class IntentEngine:
     def normalize(text: str) -> str:
         return re.sub(r"\s+", " ", text.strip().lower())
 
-    # ───────── individual scorers ─────────
-
+    # Intent scorers
     def _score_cancel(self, normed: str, raw: str,
                       lang: str) -> IntentResult:
         # ignore "bus stop", "train stop", etc. so transit locations aren't treated as cancel
@@ -569,7 +513,7 @@ class IntentEngine:
 intent_engine = IntentEngine()
 
 
-# ═══════════════════════ ride option aggregator ══════════════════════════
+# Ride option aggregator (mock pricing & eta generation)
 
 class LocalRideAggregator:
     """Generate realistic-looking but explicitly fake ride options.
@@ -673,7 +617,7 @@ class LocalRideAggregator:
 aggregator = LocalRideAggregator()
 
 
-# ═══════════════════════ session manager ═════════════════════════════════
+# In-memory session manager with TTL expiration
 
 class SessionManager:
     """In-memory session store with TTL-based expiry.
@@ -756,7 +700,7 @@ class SessionManager:
 manager = SessionManager()
 
 
-# ═══════════════════════ booking flow (state machine) ════════════════════
+# Core booking state machine & dialog management
 
 CONFIDENCE_ACT  = 0.70     # act on the intent
 CONFIDENCE_LOW  = 0.40     # below this → "not understood"
@@ -775,7 +719,7 @@ class BookingFlow:
         self.rides = rides
         self.sm = sessions
 
-    # ─── public entry ───
+    # Public step handler
 
     def handle(self, session: SessionData,
                transcript: str) -> TurnResponse:
@@ -824,7 +768,7 @@ class BookingFlow:
         return self._reply(session, say(session.language, "not_understood"),
                            "error", "Something went wrong")
 
-    # ─── global actions ───
+    # Global commands (help, cancel, repeat, switch language)
 
     def _do_cancel(self, session: SessionData) -> TurnResponse:
         self.sm.reset(session)
@@ -906,7 +850,7 @@ class BookingFlow:
                            "input", "New pickup needed",
                            actions=["Speak pickup", "Cancel"])
 
-    # ─── state handlers ───
+    # State-specific step handlers
 
     def _handle_idle(self, session: SessionData, intent: IntentResult,
                      raw: str) -> TurnResponse:
@@ -1071,7 +1015,7 @@ class BookingFlow:
                            session.booking or {},
                            ["Share trip", "Start new session"])
 
-    # ─── helpers ───
+    # Response builders and helpers
 
     def _generate_ride_options(self, session: SessionData) -> TurnResponse:
         """Fetch mock options and move to RIDE_SELECT."""
@@ -1159,7 +1103,7 @@ class BookingFlow:
 flow = BookingFlow(intent_engine, aggregator, manager)
 
 
-# ═══════════════════════════ API routes ══════════════════════════════════
+# HTTP API Endpoints
 
 @app.get("/health")
 def health() -> Dict[str, Any]:
@@ -1527,7 +1471,7 @@ async def audio_transcribe(
         return {"transcript": "", "error": str(e)}
 
 
-# ═══════════════════════════ entry point ═════════════════════════════════
+# Direct script launch
 
 if __name__ == "__main__":
     uvicorn.run("main:app", host="127.0.0.1", port=8000, reload=True)
