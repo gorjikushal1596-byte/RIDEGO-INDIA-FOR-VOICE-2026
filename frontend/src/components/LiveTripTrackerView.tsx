@@ -193,7 +193,7 @@ export function LiveTripTrackerView({
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-24 pb-safe bg-surface">
+      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-28 pb-safe bg-surface">
         <div className="flex flex-col w-full pb-72 space-y-4">
           {/* Ride Confirmed Emerald Banner */}
           <div

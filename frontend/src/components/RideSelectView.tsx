@@ -163,7 +163,7 @@ export function RideSelectView({
         </div>
       </header>
 
-      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-24 pb-safe bg-surface">
+      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-28 pb-safe bg-surface">
         <div className="flex flex-col w-full pb-72">
           {/* Trip Overview & Audio Feedback Banner */}
           <section className="bg-surface-container-lowest rounded-xl shadow-md p-5 mb-5 flex flex-col gap-2">
