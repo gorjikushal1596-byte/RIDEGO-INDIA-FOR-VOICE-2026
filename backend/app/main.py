@@ -1327,7 +1327,30 @@ def voice_intent(request: VoiceIntentRequest) -> VoiceIntentResponse:
             spokenReply=spoken,
         )
 
-    # 4. Check for saved places matches
+    # 4. Medicine refill and pharmacy schedule detection for senior care
+    med_patterns = [
+        re.compile(r"\b(med|meds|medicine|medicines|prescription|refill|tablet|tablets|pharmacy|telmisartan|doctor|pill|pills|dosage)\b", re.I),
+        re.compile(r"(दवा|दवाई|दवाइयां|दवाइयाँ|गोली|गोलियां|गोलियाँ|फार्मेसी|प्रिस्क्रिप्शन|रिफिल|खुराक)", re.I),
+        re.compile(r"(మందు|మందులు|మాత్రలు|టాబ్లెట్|ఫార్మసీ|ప్రిస్క్రిప్షన్|రీఫిల్|ఆరోగ్యం|డోస్)", re.I),
+    ]
+    if any(p.search(raw) for p in med_patterns):
+        spoken = {
+            "en": "Opening your Apollo Pharmacy medicine refill schedule for Telmisartan.",
+            "hi": "अपोलो फार्मेसी से आपकी टेलमिसार्टन दवा का रीफ़िल शेड्यूल खोल रहे हैं।",
+            "te": "అపోలో ఫార్మసీ నుండి మీ టెల్మిసార్టన్ మందుల రీఫిల్ షెడ్యూల్ తెరుస్తున్నాం.",
+        }.get(lang, "Opening medicine refill schedule.")
+        return VoiceIntentResponse(
+            intent="medicine_refill",
+            destinationName="Apollo Pharmacy Meds Refill",
+            destinationAddress="Apollo Pharmacy, Jubilee Hills",
+            vehicleType="Health Delivery",
+            estimatedFareInr=140,
+            etaMinutes=24 * 60,
+            contactTarget="Rajesh V.",
+            spokenReply=spoken,
+        )
+
+    # 5. Check for saved places matches
     dest_name = ""
     dest_address = ""
     if request.savedPlaces:

@@ -12,6 +12,7 @@ const QUICK_SUGGESTIONS: Record<
   te: [
     { emoji: "🏥", label: "అపోలో హాస్పిటల్", text: "నాకు అపోలో హాస్పిటల్ కి వెళ్ళాలి" },
     { emoji: "🍲", label: "తాతయ్య భోజనం", text: "తాతయ్య కోసం మృదువైన భోజనం మెనూ చూపించు" },
+    { emoji: "💊", label: "మందుల షెడ్యూల్", text: "నా మందుల రీఫిల్ షెడ్యూల్ చూపించు" },
     { emoji: "🛺", label: "తక్కువ ధరలో ఆటో", text: "నాకు తక్కువ ధరలో ఆటో కావాలి" },
     { emoji: "🚂", label: "సికింద్రాబాద్ స్టేషన్", text: "సికింద్రాబాద్ రైల్వే స్టేషన్ కి తీసుకెళ్ళు" },
     { emoji: "🛕", label: "బిర్లా మందిర్", text: "బిర్లా మందిర్ కి వెళ్ళాలి" },
@@ -20,6 +21,7 @@ const QUICK_SUGGESTIONS: Record<
   hi: [
     { emoji: "🏥", label: "अपोलो अस्पताल", text: "मुझे अपोलो अस्पताल जाना है" },
     { emoji: "🍲", label: "दादाजी का भोजन", text: "दादाजी के लिए हल्का भोजन मेनू दिखाओ" },
+    { emoji: "💊", label: "दवाइयों का समय", text: "मेरी दवाइयों का रीफ़िल शेड्यूल दिखाओ" },
     { emoji: "🛺", label: "सस्ती ऑटो", text: "मुझे सस्ती ऑटो चाहिए" },
     { emoji: "🚂", label: "रेलवे स्टेशन", text: "सिकंदराबाद रेलवे स्टेशन ले चलो" },
     { emoji: "🛕", label: "बिड़ला मंदिर", text: "बिड़ला मंदिर जाना है" },
@@ -28,6 +30,7 @@ const QUICK_SUGGESTIONS: Record<
   en: [
     { emoji: "🏥", label: "Apollo Hospital", text: "Take me to Apollo Hospital" },
     { emoji: "🍲", label: "Dadaji Meals", text: "Show mild meal options for Dadaji" },
+    { emoji: "💊", label: "Meds Schedule", text: "Show my medicine refill schedule" },
     { emoji: "🛺", label: "Cheap Auto", text: "I want a cheap auto rickshaw" },
     { emoji: "🚂", label: "Railway Station", text: "Take me to Secunderabad Railway Station" },
     { emoji: "🛕", label: "Birla Mandir", text: "Take me to Birla Mandir" },
@@ -62,6 +65,7 @@ interface HomeViewProps {
   onOpenTracker: () => void;
   onOpenMeals?: () => void;
   onOpenMealTracker?: () => void;
+  onOpenMeds?: () => void;
   onToggleSpeech?: (text: string, key?: string) => void;
   isSpeaking?: boolean;
   speakingKey?: string | null;
@@ -94,6 +98,7 @@ export function HomeView({
   onOpenTracker,
   onOpenMeals,
   onOpenMealTracker,
+  onOpenMeds,
   onToggleSpeech,
   isSpeaking = false,
   speakingKey = null,
@@ -572,6 +577,79 @@ export function HomeView({
             </span>
           </button>
           <div className="w-10 h-10 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center group-hover:scale-105 transition-transform">
+            <span className="material-symbols-outlined text-2xl font-bold">
+              chevron_right
+            </span>
+          </div>
+        </div>
+      </section>
+
+      {/* Senior Healthcare & Medicine Refill Schedule Card */}
+      <section
+        className="w-full bg-surface-container-lowest rounded-xl p-4 shadow-sm flex items-center justify-between gap-3 border-2 border-primary/20 hover:border-primary transition-all cursor-pointer group"
+        onClick={onOpenMeds}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpenMeds?.();
+          }
+        }}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-12 h-12 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[32px] material-symbols-filled">
+              medication
+            </span>
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[20px] font-bold text-on-surface truncate">
+                {currentLang === "te"
+                  ? "వాణిగో 💊 మందులు & ఆరోగ్యం"
+                  : currentLang === "hi"
+                  ? "वाणीगो 💊 दवाइयाँ और देखभाल"
+                  : "VaniGo 💊 Care & Meds"}
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-primary-fixed text-on-primary-fixed">
+                Apollo 24/7
+              </span>
+            </div>
+            <p className="text-[15px] font-semibold text-on-surface-variant truncate">
+              {currentLang === "te"
+                ? "టెల్మిసార్టన్ 40mg • రేపు ఉదయం 11:00 AM రాక"
+                : currentLang === "hi"
+                ? "टेलमिसार्टन 40mg • कल सुबह 11:00 AM पहुँच"
+                : "Telmisartan 40mg • Tomorrow, 11:00 AM"}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const medsIntro =
+                currentLang === "te"
+                  ? "మీ టెల్మిసార్టన్ 40ఎంజీ మందులు అపోలో ఫార్మసీ ద్వారా ప్యాక్ చేయబడ్డాయి. డెలివరీ రేపు ఉదయం 11 గంటలకు షెడ్యూల్ అయింది."
+                  : currentLang === "hi"
+                  ? "आपकी टेलमिसार्टन 40mg दवा अपोलो फार्मेसी द्वारा जाँची गई है। कल सुबह 11 बजे डिलीवरी होगी।"
+                  : "Your Telmisartan 40mg prescription is confirmed at Apollo Pharmacy. Delivery scheduled for tomorrow at 11:00 AM.";
+              onToggleSpeech?.(medsIntro, "home-meds-intro");
+            }}
+            aria-label="Listen to prescription update"
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+              isSpeaking && speakingKey === "home-meds-intro"
+                ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
+                : "bg-surface-container text-primary hover:bg-surface-container-high"
+            }`}
+          >
+            <span className="material-symbols-outlined text-xl material-symbols-filled">
+              {isSpeaking && speakingKey === "home-meds-intro" ? "stop" : "volume_up"}
+            </span>
+          </button>
+          <div className="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center group-hover:scale-105 transition-transform shadow-xs">
             <span className="material-symbols-outlined text-2xl font-bold">
               chevron_right
             </span>

@@ -41,6 +41,7 @@ import { LiveTripTrackerView } from "./components/LiveTripTrackerView";
 import { MealSelectView, MEAL_OPTIONS } from "./components/MealSelectView";
 import { MealConfirmView } from "./components/MealConfirmView";
 import { LiveMealTrackerView } from "./components/LiveMealTrackerView";
+import { MedsRefillView } from "./components/MedsRefillView";
 import { ActiveMealOrder, MealOption } from "./types";
 
 const STORAGE_KEYS = {
@@ -162,6 +163,7 @@ export default function App() {
   const [selectedMeal, setSelectedMeal] = useState<MealOption | null>(null);
   const [activeMealOrder, setActiveMealOrder] = useState<ActiveMealOrder | null>(null);
   const [showLiveMealTracker, setShowLiveMealTracker] = useState(false);
+  const [showMedsRefill, setShowMedsRefill] = useState(false);
 
   const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
@@ -434,6 +436,11 @@ export default function App() {
         setPendingDraft(null);
         setShowLiveTracker(false);
         setShowMealSelection(true);
+      } else if (intentData.intent === "medicine_refill") {
+        setPendingDraft(null);
+        setShowLiveTracker(false);
+        setShowMealSelection(false);
+        setShowMedsRefill(true);
       }
     } catch (err) {
       const message =
@@ -816,8 +823,8 @@ export default function App() {
   };
 
   const handleSpeakTabAction = () => {
-    // If currently viewing meal selection, mic button records dish choice
-    if (showMealSelection) {
+    // If currently viewing meal selection or meds refill, mic button records voice query
+    if (showMealSelection || showMedsRefill) {
       handleToggleListening("normal");
       return;
     }
@@ -1247,6 +1254,26 @@ export default function App() {
     );
   }
 
+  if (showMedsRefill) {
+    return (
+      <MedsRefillView
+        language={language}
+        copy={copy}
+        isListening={isListening}
+        onLanguageChange={handleLanguageChange}
+        onBack={() => {
+          stopListeningImmediately();
+          setShowMedsRefill(false);
+          setActiveTab("travel-home");
+        }}
+        onToggleListening={() => handleToggleListening("normal")}
+        onToggleSpeech={handleToggleSpeech}
+        isSpeaking={isSpeaking}
+        speakingKey={speakingKey}
+      />
+    );
+  }
+
   return (
     <div className="bg-surface text-on-surface min-h-screen flex flex-col">
       <TopBar
@@ -1314,6 +1341,7 @@ export default function App() {
             onOpenTracker={() => setShowLiveTracker(true)}
             onOpenMeals={() => setShowMealSelection(true)}
             onOpenMealTracker={() => setShowLiveMealTracker(true)}
+            onOpenMeds={() => setShowMedsRefill(true)}
             onToggleSpeech={handleToggleSpeech}
             isSpeaking={isSpeaking}
             speakingKey={speakingKey}
