@@ -185,30 +185,6 @@ export default function App() {
     localStorage.setItem(STORAGE_KEYS.trips, JSON.stringify(tripHistory));
   }, [tripHistory]);
 
-  const handleLanguageChange = (nextLang: LanguageCode) => {
-    stopSpeaking();
-    setLanguage(nextLang);
-    setLiveCaption(TRANSLATIONS[nextLang].listeningPlaceholder);
-    setVoiceError(null);
-    if (pendingDraft) {
-      const loc = localizeDestinationByHint(
-        `${pendingDraft.destinationName} ${pendingDraft.destinationAddress}`,
-        nextLang
-      );
-      if (loc.name) {
-        setPendingDraft((prev) =>
-          prev
-            ? {
-                ...prev,
-                destinationName: loc.name!,
-                destinationLocality: loc.locality || prev.destinationLocality,
-              }
-            : prev
-        );
-      }
-    }
-  };
-
   /**
    * Universal Speech Toggle:
    * Tap 1 -> speaks text.
@@ -226,6 +202,114 @@ export default function App() {
 
   const handleSpeak = (text: string) => {
     handleToggleSpeech(text, text.slice(0, 30));
+  };
+
+  /**
+   * Multilingual Cab & Trip Details Announcer:
+   * Ensures that when switching language or reviewing travel options,
+   * all details (cab name, price, fare, distance, duration, OTP) are
+   * spoken completely in the selected language (Telugu, Hindi, or English).
+   */
+  const speakLanguageCabDetails = (
+    targetLang: LanguageCode,
+    draftData: PendingRideDraft | null,
+    step: "confirm-destination" | "select-vehicle",
+    currentActiveRide: ActiveRide | null
+  ) => {
+    if (draftData) {
+      const loc = localizeDestinationByHint(
+        `${draftData.destinationName} ${draftData.destinationAddress}`,
+        targetLang
+      );
+      const dest = loc.name || draftData.destinationName;
+      const locality = loc.locality || draftData.destinationLocality;
+      const dist = draftData.distanceKm;
+
+      if (step === "confirm-destination") {
+        const textToSpeak =
+          targetLang === "te"
+            ? `మీరు ${dest}, ${locality} వెళ్లాలని చెప్పారా? ప్రయాణ దూరం ${dist} కిలోమీటర్లు, ఛార్జ్ సుమారు ${draftData.baseFareInr} రూపాయలు. అవును లేదా కాదు చెప్పండి.`
+            : targetLang === "hi"
+            ? `क्या आप ${dest}, ${locality} जाना चाहते हैं? यात्रा दूरी ${dist} किलोमीटर, अनुमानित किराया ${draftData.baseFareInr} रुपये है। हाँ या नहीं बोलें।`
+            : `Did you say ${dest}, ${locality}? Distance is ${dist} km, estimated fare is ${draftData.baseFareInr} rupees. Please tap or say Yes or No.`;
+        setLiveCaption(`“${textToSpeak}”`);
+        toggleSpeech(
+          textToSpeak,
+          targetLang,
+          preferences.speakerVolume,
+          preferences.voiceSpeed,
+          "confirm-replay"
+        );
+      } else if (step === "select-vehicle") {
+        const fareRatio = Math.max(
+          0.75,
+          Math.min(1.5, draftData.baseFareInr / 180)
+        );
+        const autoFare = Math.round((120 * fareRatio) / 5) * 5;
+        const miniFare = Math.round((180 * fareRatio) / 5) * 5;
+        const sedanFare = Math.round((260 * fareRatio) / 5) * 5;
+
+        const textToSpeak =
+          targetLang === "te"
+            ? `${dest} కి ప్రయాణ దూరం ${dist} కిలోమీటర్లు. మీ కోసం 3 క్యాబ్ ఆప్షన్లు ఉన్నాయి: ఆటో రిక్షా ${autoFare} రూపాయలు 3 నిమిషాల్లో, మినీ ఏసీ క్యాబ్ ${miniFare} రూపాయలు 4 నిమిషాల్లో, ప్రైమ్ సెడాన్ ${sedanFare} రూపాయలు 6 నిమిషాల్లో. మీకు ఏది కావాలి?`
+            : targetLang === "hi"
+            ? `${dest} के लिए यात्रा दूरी ${dist} किलोमीटर है। 3 कैब विकल्प हैं: ऑटो रिक्शा ${autoFare} रुपये 3 मिनट में, मिनी एसी कैब ${miniFare} रुपये 4 मिनट में, प्राइम सेडान ${sedanFare} रुपये 6 मिनट में। आप कौन सी चुनेंगे?`
+            : `Trip to ${dest}, distance is ${dist} km. 3 cab options: Auto rickshaw at ${autoFare} rupees in 3 minutes, Mini AC cab at ${miniFare} rupees in 4 minutes, and Prime Sedan at ${sedanFare} rupees in 6 minutes. Which one do you prefer?`;
+        setLiveCaption(`“${textToSpeak}”`);
+        toggleSpeech(
+          textToSpeak,
+          targetLang,
+          preferences.speakerVolume,
+          preferences.voiceSpeed,
+          "select-overview"
+        );
+      }
+    } else if (currentActiveRide) {
+      const localizedVeh = localizeVehicleName(
+        currentActiveRide.vehicleType,
+        targetLang
+      );
+      const textToSpeak =
+        targetLang === "te"
+          ? `మీ ${localizedVeh} దారిలో ఉంది. గమ్యం ${currentActiveRide.destinationName}. ఛార్జ్ ${currentActiveRide.fareInr} రూపాయలు, డ్రైవర్ ${currentActiveRide.etaMinutes} నిమిషాల్లో వస్తున్నారు. OTP ${currentActiveRide.otp.split("").join(" ")}.`
+          : targetLang === "hi"
+          ? `आपकी ${localizedVeh} रास्ते में है। मंजिल ${currentActiveRide.destinationName}। किराया ${currentActiveRide.fareInr} रुपये है, ड्राइवर ${currentActiveRide.etaMinutes} मिनट में आ रहे हैं। OTP ${currentActiveRide.otp.split("").join(" ")} है।`
+          : `Your ${localizedVeh} is on the way to ${currentActiveRide.destinationName}. Fare is ${currentActiveRide.fareInr} rupees, driver arrives in ${currentActiveRide.etaMinutes} minutes. OTP is ${currentActiveRide.otp.split("").join(" ")}.`;
+      setLiveCaption(`“${textToSpeak}”`);
+      toggleSpeech(
+        textToSpeak,
+        targetLang,
+        preferences.speakerVolume,
+        preferences.voiceSpeed,
+        "tracker-announcement"
+      );
+    }
+  };
+
+  const handleLanguageChange = (nextLang: LanguageCode) => {
+    stopSpeaking();
+    setLanguage(nextLang);
+    setLiveCaption(TRANSLATIONS[nextLang].listeningPlaceholder);
+    setVoiceError(null);
+
+    let updatedDraft = pendingDraft;
+    if (pendingDraft) {
+      const loc = localizeDestinationByHint(
+        `${pendingDraft.destinationName} ${pendingDraft.destinationAddress}`,
+        nextLang
+      );
+      if (loc.name) {
+        updatedDraft = {
+          ...pendingDraft,
+          destinationName: loc.name,
+          destinationLocality: loc.locality || pendingDraft.destinationLocality,
+        };
+        setPendingDraft(updatedDraft);
+      }
+    }
+
+    // Immediately speak out the complete trip / vehicle details in the switched language
+    speakLanguageCabDetails(nextLang, updatedDraft, bookingStep, activeRide);
   };
 
   const buildDraftFromVoice = (
@@ -668,7 +752,7 @@ export default function App() {
   const handleProceedToVehicleSelect = () => {
     stopListeningImmediately();
     setBookingStep("select-vehicle");
-    handleToggleSpeech(copy.threeRidesReply, "select-overview");
+    speakLanguageCabDetails(language, pendingDraft, "select-vehicle", activeRide);
   };
 
   const handleConfirmBooking = (
@@ -712,6 +796,7 @@ export default function App() {
       }),
     };
 
+    const targetDraft = pendingDraft;
     setActiveRide(newRide);
     setPendingDraft(null);
     setBookingStep("confirm-destination");
@@ -721,10 +806,10 @@ export default function App() {
     const localizedVeh = localizeVehicleName(vehicleType, language);
     const confirmMsg =
       language === "te"
-        ? `మీ ${localizedVeh} ${etaMinutes} నిమిషాల్లో వస్తుంది. ఛార్జ్ ${fareInr} రూపాయలు. OTP ${spacedOtp}.`
+        ? `మీ ${localizedVeh} బుకింగ్ పూర్తయింది! గమ్యం ${targetDraft.destinationName}, ప్రయాణ దూరం ${targetDraft.distanceKm} కిలోమీటర్లు. డ్రైవర్ రమేష్ కుమార్ ${etaMinutes} నిమిషాల్లో వస్తారు. ఛార్జ్ ${fareInr} రూపాయలు. డ్రైవర్‌కు చెప్పాల్సిన OTP ${spacedOtp}.`
         : language === "hi"
-        ? `आपकी ${localizedVeh} ${etaMinutes} मिनट में आ रही है। किराया ${fareInr} रुपये है। OTP ${spacedOtp} है।`
-        : `Your ${localizedVeh} is arriving in ${etaMinutes} minutes. Fare is ${fareInr} rupees. OTP is ${spacedOtp}.`;
+        ? `आपकी ${localizedVeh} बुक हो गई है! मंजिल ${targetDraft.destinationName}, यात्रा दूरी ${targetDraft.distanceKm} किलोमीटर है। ड्राइवर रमेश कुमार ${etaMinutes} मिनट में पहुँचेंगे। किराया ${fareInr} रुपये है। OTP ${spacedOtp} है।`
+        : `Your ${localizedVeh} is booked to ${targetDraft.destinationName}, distance is ${targetDraft.distanceKm} km. Driver will arrive in ${etaMinutes} minutes. Fare is ${fareInr} rupees. OTP is ${spacedOtp}.`;
 
     setLiveCaption(`“${confirmMsg}”`);
     handleToggleSpeech(confirmMsg, "ride-booked");

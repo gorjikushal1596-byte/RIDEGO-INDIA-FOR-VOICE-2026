@@ -66,10 +66,10 @@ export function LiveTripTrackerView({
 
   const announcementText =
     language === "te"
-      ? `మీ ${localizedVehicle} ${ride.etaMinutes} నిమిషాల్లో వస్తుంది. ఛార్జ్ ${ride.fareInr} రూపాయలు. OTP ${spacedOtp}.`
+      ? `మీ ${localizedVehicle} దారిలో ఉంది. గమ్యం ${ride.destinationName}, ఛార్జ్ ${ride.fareInr} రూపాయలు. డ్రైవర్ రమేష్ కుమార్ ${ride.etaMinutes} నిమిషాల్లో వస్తారు. OTP ${spacedOtp}.`
       : language === "hi"
-      ? `आपकी ${localizedVehicle} ${ride.etaMinutes} मिनट में आ रही है। किराया ${ride.fareInr} रुपये है। OTP ${spacedOtp} है।`
-      : `Your ${localizedVehicle} is arriving in ${ride.etaMinutes} minutes. Fare is ${ride.fareInr} rupees. OTP is ${spacedOtp}.`;
+      ? `आपकी ${localizedVehicle} रास्ते में है। मंजिल ${ride.destinationName}, किराया ${ride.fareInr} रुपये है। ड्राइवर रमेश कुमार ${ride.etaMinutes} मिनट में आ रहे हैं। OTP ${spacedOtp} है।`
+      : `Your ${localizedVehicle} is on the way to ${ride.destinationName}. Fare is ${ride.fareInr} rupees, driver arrives in ${ride.etaMinutes} minutes. OTP is ${spacedOtp}.`;
 
   const trackerKey = "tracker-announcement";
   const isTrackerSpeaking = isSpeaking && speakingKey === trackerKey;

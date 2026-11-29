@@ -53,11 +53,25 @@ export function RideSelectView({
   const overviewKey = "select-overview";
   const isOverviewSpeaking = isSpeaking && speakingKey === overviewKey;
 
+  const getOverviewSpeech = () => {
+    const autoFare = computeFare(120);
+    const miniFare = computeFare(180);
+    const sedanFare = computeFare(260);
+    if (language === "te") {
+      return `${draft.destinationName} కి ప్రయాణ దూరం ${draft.distanceKm} కిలోమీటర్లు. మీ కోసం 3 క్యాబ్ ఆప్షన్లు ఉన్నాయి: ఆటో రిక్షా ${autoFare} రూపాయలు 3 నిమిషాల్లో, మినీ ఏసీ క్యాబ్ ${miniFare} రూపాయలు 4 నిమిషాల్లో, ప్రైమ్ సెడాన్ ${sedanFare} రూపాయలు 6 నిమిషాల్లో. ఏది ఎంచుకుంటారు?`;
+    }
+    if (language === "hi") {
+      return `${draft.destinationName} के लिए यात्रा दूरी ${draft.distanceKm} किलोमीटर है। 3 कैब विकल्प हैं: ऑटो रिक्शा ${autoFare} रुपये 3 मिनट में, मिनी एसी कैब ${miniFare} रुपये 4 मिनट में, प्राइम सेडान ${sedanFare} रुपये 6 मिनट में। आप कौन सी चुनेंगे?`;
+    }
+    return `Trip to ${draft.destinationName}, distance is ${draft.distanceKm} km. 3 cab options: Auto rickshaw at ${autoFare} rupees in 3 minutes, Mini AC cab at ${miniFare} rupees in 4 minutes, and Prime Sedan at ${sedanFare} rupees in 6 minutes. Which one do you prefer?`;
+  };
+
   const handleReplay = () => {
+    const textToSpeak = getOverviewSpeech();
     if (onToggleSpeech) {
-      onToggleSpeech(copy.threeRidesReply, overviewKey);
+      onToggleSpeech(textToSpeak, overviewKey);
     } else {
-      onReplaySpeech(copy.threeRidesReply);
+      onReplaySpeech(textToSpeak);
     }
   };
 
@@ -188,7 +202,7 @@ export function RideSelectView({
                   {copy.voiceAssistantLabel}
                 </p>
                 <p className="text-[18px] leading-[28px] text-on-surface font-medium leading-snug">
-                  “{copy.threeRidesReply}”
+                  “{getOverviewSpeech()}”
                 </p>
               </div>
             </div>
@@ -255,10 +269,10 @@ export function RideSelectView({
 
               const optionSpeech =
                 language === "te"
-                  ? `${localizedTitle}. సుమారు ఛార్జ్ ${fare} రూపాయలు, ${option.etaMinutes} నిమిషాల్లో వస్తుంది.`
+                  ? `${localizedTitle}. ప్రయాణ దూరం ${draft.distanceKm} కిలోమీటర్లు, ఛార్జ్ ${fare} రూపాయలు, డ్రైవర్ ${option.etaMinutes} నిమిషాల్లో వస్తారు. బుక్ చేయడానికి బటన్ తాకండి లేదా పేరు చెప్పండి.`
                   : language === "hi"
-                  ? `${localizedTitle}। अनुमानित किराया ${fare} रुपये है, ${option.etaMinutes} मिनट में आएगी।`
-                  : `${option.title}. Estimated fare is ${fare} rupees, arriving in ${option.etaMinutes} minutes.`;
+                  ? `${localizedTitle}। यात्रा दूरी ${draft.distanceKm} किलोमीटर, किराया ${fare} रुपये, ड्राइवर ${option.etaMinutes} मिनट में पहुँचेंगे। बुक करने के लिए बटन दबाएँ या नाम बोलें।`
+                  : `${option.title}. Trip distance ${draft.distanceKm} km, fare is ${fare} rupees, driver arrives in ${option.etaMinutes} minutes. Tap button or speak to book.`;
 
               return (
                 <div

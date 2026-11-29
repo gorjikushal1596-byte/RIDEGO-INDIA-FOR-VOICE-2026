@@ -51,10 +51,10 @@ export function RideConfirmView({
   const handleReplay = () => {
     const readText =
       language === "te"
-        ? `మీరు ${draft.destinationName}, ${draft.destinationLocality} వెళ్లాలని చెప్పారా? అవును లేదా కాదు చెప్పండి.`
+        ? `మీరు ${draft.destinationName}, ${draft.destinationLocality} వెళ్లాలని చెప్పారా? ప్రయాణ దూరం ${draft.distanceKm} కిలోమీటర్లు, సుమారు సమయం ${draft.tripDurationMinutes} నిమిషాలు, ఛార్జ్ సుమారు ${draft.baseFareInr} రూపాయలు. అవును లేదా కాదు చెప్పండి.`
         : language === "hi"
-        ? `क्या आपने ${draft.destinationName}, ${draft.destinationLocality} जाने के लिए कहा? हाँ या नहीं बोलें।`
-        : `Did you say ${draft.destinationName}, ${draft.destinationLocality}? Tap or say Yes or No.`;
+        ? `क्या आपने ${draft.destinationName}, ${draft.destinationLocality} जाने के लिए कहा? यात्रा दूरी ${draft.distanceKm} किलोमीटर, समय लगभग ${draft.tripDurationMinutes} मिनट, किराया करीब ${draft.baseFareInr} रुपये है। हाँ या नहीं बोलें।`
+        : `Did you say ${draft.destinationName}, ${draft.destinationLocality}? Distance is ${draft.distanceKm} km, about ${draft.tripDurationMinutes} minutes, estimated fare is ${draft.baseFareInr} rupees. Tap or say Yes or No.`;
 
     if (onToggleSpeech) {
       onToggleSpeech(readText, replayKey);
@@ -242,8 +242,12 @@ export function RideConfirmView({
                     {draft.destinationLocality}
                   </p>
                   <p className="text-[18px] leading-[28px] text-on-surface-variant mt-0.5 font-medium">
-                    {draft.destinationNote} · Est. ₹{draft.baseFareInr} (
-                    {draft.recommendedVehicle})
+                    {draft.destinationNote} · {language === "te" ? "సుమారు" : language === "hi" ? "अनुमानित" : "Est."} ₹{draft.baseFareInr} (
+                    {language === "te"
+                      ? draft.recommendedVehicle === "Auto" ? "ఆటో" : draft.recommendedVehicle === "Prime Sedan" ? "ప్రైమ్ సెడాన్" : "మినీ ఏసీ క్యాబ్"
+                      : language === "hi"
+                      ? draft.recommendedVehicle === "Auto" ? "ऑटो" : draft.recommendedVehicle === "Prime Sedan" ? "प्राइम सेडान" : "मिनी एसी कैब"
+                      : draft.recommendedVehicle})
                   </p>
                 </div>
               </div>

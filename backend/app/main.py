@@ -976,9 +976,16 @@ class BookingFlow:
         self.sm.save(session)
         self.sm.record(session, "ride_selected")
 
+        veh_cat = selected.get("vehicle", "Auto")
+        localized_veh = {
+            "Auto": {"en": "Auto", "hi": "ऑटो", "te": "ఆటో"},
+            "Mini": {"en": "Mini", "hi": "मिनी", "te": "మినీ"},
+            "Sedan": {"en": "Sedan", "hi": "सेडान", "te": "సెడాన్"},
+        }.get(veh_cat, {}).get(session.language, veh_cat)
+
         spoken = say(
             session.language, "approval",
-            vehicle=selected["vehicle"],
+            vehicle=localized_veh,
             pickup=session.pickup,
             destination=session.destination or "your destination",
             fare=selected["fare_inr"],
@@ -1396,9 +1403,9 @@ def voice_intent(request: VoiceIntentRequest) -> VoiceIntentResponse:
         }.get(vehicle_type, {}).get(lang, vehicle_type)
 
         spoken = {
-            "en": f"Found a {localized_vehicle} for {dest_name}. Estimated fare is {base_fare} rupees, arriving in {base_eta} minutes. Shall I confirm?",
-            "hi": f"{dest_name} के लिए {localized_vehicle} देखी है। किराया करीब {base_fare} रुपये है, {base_eta} मिनट में आएगी। क्या बुक करूँ?",
-            "te": f"{dest_name} కి {localized_vehicle} సిద్ధంగా ఉంది. ఛార్జ్ సుమారు {base_fare} రూపాయలు, {base_eta} నిమిషాల్లో వస్తుంది. బుక్ చేయమంటారా?",
+            "en": f"Found a {localized_vehicle} to {dest_name}. Distance is 5.5 km, estimated fare is {base_fare} rupees, arriving in {base_eta} minutes. Shall I confirm?",
+            "hi": f"{dest_name} के लिए {localized_vehicle} तैयार है। यात्रा दूरी 5.5 कि.मी., किराया करीब {base_fare} रुपये है, {base_eta} मिनट में आएगी। क्या बुक करूँ?",
+            "te": f"{dest_name} కి {localized_vehicle} సిద్ధంగా ఉంది. ప్రయాణ దూరం 5.5 కి.మీ., ఛార్జ్ సుమారు {base_fare} రూపాయలు, {base_eta} నిమిషాల్లో వస్తుంది. బుక్ చేయమంటారా?",
         }.get(lang, f"Found a {localized_vehicle} for {dest_name} for {base_fare} rupees.")
 
         return VoiceIntentResponse(

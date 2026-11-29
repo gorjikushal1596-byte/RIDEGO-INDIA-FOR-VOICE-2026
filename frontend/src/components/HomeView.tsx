@@ -463,10 +463,10 @@ export function HomeView({
             const placeTitle = getLocalizedPlaceTitle(place);
             const placeSpeech =
               currentLang === "te"
-                ? `${placeTitle}, ${place.address}. సుమారు ఛార్జ్ ${place.estimatedFareInr} రూపాయలు.`
+                ? `${placeTitle}, ${place.address}. ప్రయాణ దూరం ${place.distanceKm} కిలోమీటర్లు, సమయం ${place.tripDurationMinutes} నిమిషాలు, సుమారు ఛార్జ్ ${place.estimatedFareInr} రూపాయలు.`
                 : currentLang === "hi"
-                ? `${placeTitle}, ${place.address}। अनुमानित किराया लगभग ${place.estimatedFareInr} रुपये है।`
-                : `${placeTitle}, ${place.address}. Estimated fare is around ${place.estimatedFareInr} rupees.`;
+                ? `${placeTitle}, ${place.address}। यात्रा दूरी ${place.distanceKm} किलोमीटर, समय लगभग ${place.tripDurationMinutes} मिनट, अनुमानित किराया ${place.estimatedFareInr} रुपये है।`
+                : `${placeTitle}, ${place.address}. Distance is ${place.distanceKm} km, about ${place.tripDurationMinutes} minutes, estimated fare is ${place.estimatedFareInr} rupees.`;
 
             return (
               <div
