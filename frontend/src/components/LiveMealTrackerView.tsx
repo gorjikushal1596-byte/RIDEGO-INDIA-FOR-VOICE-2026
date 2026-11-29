@@ -127,8 +127,8 @@ export function LiveMealTrackerView({
                 {language === "te"
                   ? "లైవ్ డెలివరీ ట్రాకింగ్"
                   : language === "hi"
-                  ? "लाइव डिलीवरी ट्रैकिंग"
-                  : "Live Delivery Tracking"}
+                    ? "लाइव डिलीवरी ट्रैकिंग"
+                    : "Live Delivery Tracking"}
               </span>
             </div>
           </div>
@@ -145,11 +145,10 @@ export function LiveMealTrackerView({
                     aria-label={btn.aria}
                     aria-pressed={active}
                     onClick={() => onLanguageChange(btn.code)}
-                    className={`min-h-[32px] px-2 rounded-full text-xs font-bold transition-all ${
-                      active
-                        ? "bg-white text-[#c2410c] shadow-xs"
-                        : "text-white hover:bg-orange-700"
-                    }`}
+                    className={`min-h-[32px] px-2 rounded-full text-xs font-bold transition-all ${active
+                      ? "bg-white text-[#c2410c] shadow-xs"
+                      : "text-white hover:bg-orange-700"
+                      }`}
                   >
                     {btn.label}
                   </button>

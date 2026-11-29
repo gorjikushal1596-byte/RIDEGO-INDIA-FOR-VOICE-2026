@@ -125,7 +125,7 @@ export function MealConfirmView({
 
   return (
     <div className="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen">
-      {/* Fixed Header Bar - Stitch Rich Orange */}
+      {/* Fixed Header Bar - Stitch Rich Orange Theme */}
       <header className="fixed top-0 inset-x-0 z-50 bg-[#c2410c] text-white pt-safe shadow-[0_4px_16px_rgba(194,65,12,0.25)]">
         <div className="h-20 px-4 max-w-xl mx-auto flex items-center justify-between gap-2 w-full">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -147,8 +147,8 @@ export function MealConfirmView({
                 {language === "te"
                   ? "వాయిస్ నిర్ధారణ"
                   : language === "hi"
-                  ? "वॉइस पुष्टि"
-                  : "Voice Confirmation"}
+                    ? "वॉइस पुष्टि"
+                    : "Voice Confirmation"}
               </span>
             </div>
           </div>
@@ -165,7 +165,7 @@ export function MealConfirmView({
                     aria-label={btn.aria}
                     aria-pressed={active}
                     onClick={() => onLanguageChange(btn.code)}
-                    className={`min-h-[32px] px-2 rounded-full text-xs font-bold transition-all ${
+                    className={`min-h-[32px] px-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                       active
                         ? "bg-white text-[#c2410c] shadow-xs"
                         : "text-white hover:bg-orange-700"
@@ -177,14 +177,15 @@ export function MealConfirmView({
               })}
             </div>
 
-            <div className="hidden xs:flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 shadow-xs">
-              <span className="text-[11px] uppercase font-extrabold text-white">
-                {language === "te" ? "భోజనం" : language === "hi" ? "भोजन" : "MEALS"}
+            {/* MEALS Badge Pill */}
+            <div className="px-2.5 py-1 rounded-full bg-white/20 flex items-center gap-1 shadow-sm">
+              <span className="text-white text-[12px] font-bold uppercase tracking-wider">
+                MEALS
               </span>
             </div>
 
-            {/* Dadaji's Photo Avatar with matching orange ring */}
-            <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 ring-2 ring-orange-200 ring-offset-2 ring-offset-[#c2410c] shadow-sm">
+            {/* Dadaji's Profile Photo */}
+            <div className="w-10 h-10 rounded-full overflow-hidden ring-2 ring-orange-200 ring-offset-2 ring-offset-[#c2410c] shrink-0">
               <ImageWithFallback
                 src={RIDEGO_IMAGES.profileAvatar}
                 alt="Dadaji's Profile"
@@ -197,8 +198,8 @@ export function MealConfirmView({
         </div>
       </header>
 
-      {/* Main Content Area - Clean pb-16, no overlapping bottom nav */}
-      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto pt-24 pb-16 px-4 bg-surface">
+      {/* Main Content Area - Clean pb-20, no overlapping bottom nav */}
+      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto pt-24 pb-20 px-4 bg-surface">
         <div className="flex flex-col w-full pb-8 space-y-4">
           {/* Step Status Indicator */}
           <div className="flex items-center justify-between px-1">
@@ -208,8 +209,8 @@ export function MealConfirmView({
                 {language === "te"
                   ? "దశ 2 / 2 • ఆర్డర్ నిర్ధారణ"
                   : language === "hi"
-                  ? "चरण 2 / 2 • ऑर्डर सत्यापन"
-                  : "Step 2 of 2 • Order Verification"}
+                    ? "चरण 2 / 2 • ऑर्डर सत्यापन"
+                    : "Step 2 of 2 • Order Verification"}
               </span>
             </div>
             <div className="flex items-center gap-1.5 text-on-surface-variant text-[14px] font-bold">
@@ -220,297 +221,301 @@ export function MealConfirmView({
                 {language === "te"
                   ? "తుది తనిఖీ"
                   : language === "hi"
-                  ? "अंतिम जाँच"
-                  : "Final Check"}
+                    ? "अंतिम जाँच"
+                    : "Final Check"}
               </span>
             </div>
           </div>
 
-
-            {/* Audio Transcript Cue Box */}
-            <div className="rounded-xl bg-surface-container p-4 shadow-sm border border-outline-variant/50">
-              <div className="flex items-center justify-between mb-2">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-[13px] font-bold">
-                  <span className="material-symbols-outlined text-[16px]">
-                    graphic_eq
-                  </span>
-                  <span>
-                    {language === "te"
-                      ? "ధ్వని గుర్తించబడింది • పూర్తి ఖచ్చితత్వం"
-                      : language === "hi"
-                        ? "आवाज़ पहचानी गई • उच्च विश्वसनीयता"
-                        : "Voice Recognized • High Confidence"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1 text-on-surface-variant text-[13px] font-medium">
-                  <span className="material-symbols-outlined text-[16px] text-secondary material-symbols-filled">
-                    volume_up
-                  </span>
-                  <span>
-                    {language === "te"
-                      ? "ఆటో-రీడ్ ఆన్"
-                      : language === "hi"
-                        ? "ऑटो-रीड चालू"
-                        : "Auto-read on"}
-                  </span>
-                </div>
-              </div>
-
-              <p className="text-[22px] text-on-surface mb-3 leading-snug font-bold">
-                “{transcriptCue}”
-              </p>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  id="replayBtn"
-                  onClick={handleReplaySpeech}
-                  aria-label="Replay prompt speech"
-                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-[15px] shadow-sm active:scale-95 transition-transform cursor-pointer ${isReplaySpeaking
-                    ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
-                    : "bg-surface-container-lowest text-primary hover:bg-surface-container-high"
-                    }`}
-                >
-                  <span className="material-symbols-outlined text-[20px] material-symbols-filled">
-                    {isReplaySpeaking ? "stop_circle" : "play_circle"}
-                  </span>
-                  <span>
-                    {isReplaySpeaking
-                      ? language === "te"
-                        ? "ఆపండి"
-                        : language === "hi"
-                          ? "रोकें"
-                          : "Stop"
-                      : language === "te"
-                        ? "మళ్ళీ వినండి"
-                        : language === "hi"
-                          ? "पुनः सुनें"
-                          : "Replay Speech"}
-                  </span>
-                </button>
-                <span className="text-on-surface-variant text-[14px]">
+          {/* Audio Transcript Cue Box */}
+          <div className="rounded-xl bg-surface-container p-4 shadow-sm border border-outline-variant/40">
+            <div className="flex items-center justify-between mb-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-[13px] font-bold">
+                <span className="material-symbols-outlined text-[16px]">
+                  graphic_eq
+                </span>
+                <span>
                   {language === "te"
-                    ? "ఇప్పుడే వినబడింది"
+                    ? "ధ్వని గుర్తించబడింది • పూర్తి ఖచ్చితత్వం"
                     : language === "hi"
-                      ? "अभी सुना गया"
-                      : "Heard clearly just now"}
+                      ? "आवाज़ पहचानी गई • उच्च विश्वसनीयता"
+                      : "Voice Recognized • High Confidence"}
+                </span>
+              </div>
+              <div className="flex items-center gap-1 text-on-surface-variant text-[13px] font-medium">
+                <span className="material-symbols-outlined text-[16px] text-secondary material-symbols-filled">
+                  volume_up
+                </span>
+                <span>
+                  {language === "te"
+                    ? "ఆటో-రీడ్ ఆన్"
+                    : language === "hi"
+                      ? "ऑटो-रीड चालू"
+                      : "Auto-read on"}
                 </span>
               </div>
             </div>
 
-            {/* Main Confirmation Physical Card */}
-            <div className="rounded-2xl bg-surface-container-lowest p-5 shadow-md border-2 border-[#431407]">
-              {/* Food Thumbnail & Primary Label */}
-              <div className="flex gap-4 items-start mb-4">
-                <div className="w-24 h-24 rounded-xl overflow-hidden shrink-0 shadow-sm bg-surface-container">
-                  <ImageWithFallback
-                    src={meal.imageUrl}
-                    alt={mealName}
-                    className="w-full h-full object-cover"
-                    fallbackIcon="restaurant"
-                    fallbackClassName="w-full h-full bg-surface-container text-primary flex items-center justify-center"
-                  />
+            <p className="text-[22px] text-on-surface mb-3 leading-snug font-bold">
+              “{transcriptCue}”
+            </p>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                id="replayBtn"
+                onClick={handleReplaySpeech}
+                aria-label="Replay prompt speech"
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold text-[15px] shadow-sm active:scale-95 transition-transform cursor-pointer ${
+                  isReplaySpeaking
+                    ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
+                    : "bg-surface-container-lowest text-primary hover:bg-surface-container-high"
+                }`}
+              >
+                <span className="material-symbols-outlined text-[20px] material-symbols-filled">
+                  {isReplaySpeaking ? "stop_circle" : "play_circle"}
+                </span>
+                <span>
+                  {isReplaySpeaking
+                    ? language === "te"
+                      ? "ఆపండి"
+                      : language === "hi"
+                        ? "रोकें"
+                        : "Stop"
+                    : language === "te"
+                      ? "మళ్ళీ వినండి"
+                      : language === "hi"
+                        ? "पुनः सुनें"
+                        : "Replay Speech"}
+                </span>
+              </button>
+              <span className="text-on-surface-variant text-[14px]">
+                {language === "te"
+                  ? "ఇప్పుడే వినబడింది"
+                  : language === "hi"
+                    ? "अभी सुना गया"
+                    : "Heard clearly just now"}
+              </span>
+            </div>
+          </div>
+
+          {/* Main Confirmation Physical Card */}
+          <div className="rounded-2xl bg-surface-container-lowest p-5 shadow-md border-2 border-[#431407]">
+            {/* Food Thumbnail & Primary Label */}
+            <div className="flex gap-4 items-start mb-4">
+              <div className="w-24 h-24 rounded-xl overflow-hidden shrink-0 shadow-sm bg-surface-container">
+                <ImageWithFallback
+                  src={meal.imageUrl}
+                  alt={mealName}
+                  className="w-full h-full object-cover"
+                  fallbackIcon="restaurant"
+                  fallbackClassName="w-full h-full bg-orange-100 text-[#c2410c] flex items-center justify-center text-3xl"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <span className="inline-block px-2.5 py-0.5 rounded bg-surface-container-high text-on-surface text-[12px] font-bold uppercase mb-1">
+                  {language === "te"
+                    ? "మధ్యాహ్న భోజనం"
+                    : language === "hi"
+                      ? "दोपहर का भोजन"
+                      : "Lunch Selection"}
+                </span>
+                <h2 className="text-[22px] text-on-surface leading-tight font-extrabold truncate">
+                  {mealName}
+                </h2>
+                <p className="text-[14px] text-on-surface-variant line-clamp-2 mt-1">
+                  {mealDesc}
+                </p>
+              </div>
+            </div>
+
+            {/* Clear Summary List for Older Adults */}
+            <div className="space-y-3 bg-surface-container-low rounded-xl p-3.5 mb-4 border border-outline-variant/30">
+              {/* Prepared Fresh By */}
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="material-symbols-outlined text-primary text-[20px]">
+                    storefront
+                  </span>
                 </div>
                 <div className="flex-1 min-w-0">
-                  <span className="inline-block px-2.5 py-0.5 rounded bg-surface-container-high text-on-surface text-[12px] font-bold uppercase mb-1">
+                  <p className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant">
                     {language === "te"
-                      ? "భోజన ఎంపిక"
+                      ? "తాజాగా తయారు చేయబడుతుంది"
                       : language === "hi"
-                        ? "लंच चयन"
-                        : "Lunch Selection"}
-                  </span>
-                  <h2 className="text-[22px] sm:text-[24px] text-on-surface leading-tight font-extrabold truncate">
-                    {mealName}
-                  </h2>
-                  <p className="text-[15px] text-on-surface-variant line-clamp-2 mt-0.5 font-medium">
-                    {mealDesc}
+                        ? "ताज़ा तैयार किया गया"
+                        : "Prepared Fresh By"}
+                  </p>
+                  <p className="text-[16px] text-on-surface font-bold leading-snug">
+                    {mealRest}
                   </p>
                 </div>
               </div>
 
-              {/* Clear Summary List for Older Adults */}
-              <div className="space-y-3 bg-surface-container-low rounded-xl p-3.5 mb-4 border border-outline-variant/40">
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="material-symbols-outlined text-primary text-[20px]">
-                      storefront
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant">
-                      {language === "te"
-                        ? "తాజాగా తయారు చేయబడింది"
-                        : language === "hi"
-                          ? "ताज़ा तैयार किया गया"
-                          : "Prepared Fresh By"}
-                    </p>
-                    <p className="text-[18px] text-on-surface font-bold leading-snug truncate">
-                      {mealRest}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="material-symbols-outlined text-primary text-[20px]">
-                      location_on
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant">
-                      {language === "te"
-                        ? "ఇంటికి డెలివరీ"
-                        : language === "hi"
-                          ? "घर पर डिलीवरी"
-                          : "Delivering To Home"}
-                    </p>
-                    <p className="text-[18px] text-on-surface font-semibold leading-snug truncate">
-                      {homeAddress}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="material-symbols-outlined text-primary text-[20px]">
-                      schedule
-                    </span>
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant">
-                      {language === "te"
-                        ? "డెలివరీ సమయం"
-                        : language === "hi"
-                          ? "डिलीवरी समय"
-                          : "Expected Delivery"}
-                    </p>
-                    <p className="text-[18px] text-on-surface font-semibold leading-snug">
-                      {language === "te"
-                        ? `${meal.deliveryMins} నిమిషాల్లో (~1:15 PM)`
-                        : language === "hi"
-                          ? `${meal.deliveryMins} मिनट में (~1:15 PM)`
-                          : `In ${meal.deliveryMins} mins (Around 1:15 PM)`}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Total Price Highlight */}
-                <div className="pt-2 border-t border-outline-variant/30 flex items-baseline justify-between">
-                  <div>
-                    <p className="text-[13px] font-bold uppercase tracking-wider text-on-surface-variant">
-                      {language === "te"
-                        ? "మొత్తం ఛార్జ్"
-                        : language === "hi"
-                          ? "कुल राशि"
-                          : "Total All-Inclusive"}
-                    </p>
-                    <span className="text-[13px] text-on-surface-variant font-medium">
-                      {language === "te"
-                        ? "అదనపు డెలివరీ ఛార్జీలు లేవు"
-                        : language === "hi"
-                          ? "कोई छिपा शुल्क नहीं"
-                          : "Zero hidden delivery charges"}
-                    </span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[32px] text-primary font-black tabular-nums leading-none">
-                      ₹{meal.priceInr}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Senior Friendly Callout Read-Back Prompt */}
-              <div className="rounded-xl bg-primary-fixed p-3.5 mb-4 text-center shadow-sm border border-primary/20">
-                <p className="text-[14px] text-on-primary-fixed mb-1 font-bold">
-                  {language === "te"
-                    ? "దయచేసి గట్టిగా చెప్పండి:"
-                    : language === "hi"
-                      ? "कृपया बोलकर पुष्टि करें:"
-                      : "Please Confirm Out Loud:"}
-                </p>
-                <p className="text-[19px] sm:text-[20px] text-on-primary-fixed leading-tight font-extrabold">
-                  “{readBackQuestion}”
-                </p>
-              </div>
-
-              {/* Massive Tactile Touch Buttons */}
-              <div className="space-y-3">
-                {/* Primary Affirmative Action */}
-                <button
-                  type="button"
-                  id="confirmBtn"
-                  onClick={handleConfirm}
-                  disabled={orderStatus !== "idle"}
-                  className={`w-full min-h-[68px] px-4 rounded-xl font-extrabold text-[20px] flex items-center justify-center gap-3 shadow-md active:translate-y-0.5 transition-all cursor-pointer ${orderStatus === "confirmed"
-                    ? "bg-[#065F46] text-surface-container-lowest"
-                    : "bg-[#ea580c] hover:bg-[#c2410c] text-white"
-                    }`}
-                  style={{ border: "2px solid #431407" }}
-                >
-                  {orderStatus === "placing" ? (
-                    <>
-                      <span className="material-symbols-outlined text-[30px] animate-spin">
-                        refresh
-                      </span>
-                      <span>
-                        {language === "te"
-                          ? "ఆర్డర్ జరుగుతోంది..."
-                          : language === "hi"
-                            ? "ऑर्डर हो रहा है..."
-                            : "PLACING YOUR ORDER..."}
-                      </span>
-                    </>
-                  ) : orderStatus === "confirmed" ? (
-                    <>
-                      <span className="material-symbols-outlined text-[30px] material-symbols-filled">
-                        check_circle
-                      </span>
-                      <span>
-                        {language === "te"
-                          ? "ఆర్డర్ ఖరారైంది!"
-                          : language === "hi"
-                            ? "ऑर्डर स्वीकृत!"
-                            : "ORDER CONFIRMED!"}
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="material-symbols-outlined text-[30px] material-symbols-filled">
-                        check_circle
-                      </span>
-                      <span>
-                        {language === "te"
-                          ? "అవును, భోజనం ఆర్డర్ చేయండి"
-                          : language === "hi"
-                            ? "हाँ, भोजन ऑर्डर करें"
-                            : "YES, ORDER FOOD"}
-                      </span>
-                    </>
-                  )}
-                </button>
-
-                {/* Dismissal / Correction Action */}
-                <button
-                  type="button"
-                  id="cancelBtn"
-                  onClick={onChangeDish}
-                  className="w-full min-h-[58px] px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-bold text-[18px] flex items-center justify-center gap-2 active:translate-y-0.5 transition-all cursor-pointer"
-                  style={{ border: "2px solid #431407" }}
-                >
-                  <span className="material-symbols-outlined text-[24px]">
-                    cancel
+              {/* Delivering To Home */}
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="material-symbols-outlined text-primary text-[20px]">
+                    location_on
                   </span>
-                  <span>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant">
                     {language === "te"
-                      ? "వంటకం మార్చండి / రద్దు చేయండి"
+                      ? "ఇంటికి డెలివరీ"
                       : language === "hi"
-                        ? "व्यंजन बदलें / रद्द करें"
-                        : "CHANGE DISH / CANCEL"}
+                        ? "घर पर डिलीवरी"
+                        : "Delivering To Home"}
+                  </p>
+                  <p className="text-[16px] text-on-surface font-semibold leading-snug">
+                    {homeAddress}
+                  </p>
+                </div>
+              </div>
+
+              {/* Expected Delivery */}
+              <div className="flex items-start gap-3">
+                <div className="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center shrink-0 mt-0.5">
+                  <span className="material-symbols-outlined text-primary text-[20px]">
+                    schedule
                   </span>
-                </button>
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[12px] font-bold uppercase tracking-wider text-on-surface-variant">
+                    {language === "te"
+                      ? "అంచనా డెలివరీ సమయం"
+                      : language === "hi"
+                        ? "अनुमानित डिलीवरी समय"
+                        : "Expected Delivery"}
+                  </p>
+                  <p className="text-[16px] text-on-surface font-semibold leading-snug">
+                    {language === "te"
+                      ? `${meal.deliveryMins} నిమిషాల్లో (దాదాపు 1:15 PM)`
+                      : language === "hi"
+                        ? `${meal.deliveryMins} मिनट में (लगभग 1:15 PM)`
+                        : `In ${meal.deliveryMins} mins (Around 1:15 PM)`}
+                  </p>
+                </div>
+              </div>
+
+              {/* Total Price Highlight */}
+              <div className="pt-2 border-t border-outline-variant/30 flex items-baseline justify-between">
+                <div>
+                  <p className="text-[13px] font-bold uppercase tracking-wider text-on-surface-variant">
+                    {language === "te"
+                      ? "మొత్తం ఛార్జ్"
+                      : language === "hi"
+                        ? "कुल राशि"
+                        : "Total All-Inclusive"}
+                  </p>
+                  <span className="text-[13px] text-on-surface-variant font-medium">
+                    {language === "te"
+                      ? "అదనపు డెలివరీ ఛార్జీలు లేవు"
+                      : language === "hi"
+                        ? "कोई छिपा शुल्क नहीं"
+                        : "Zero hidden delivery charges"}
+                  </span>
+                </div>
+                <div className="text-right">
+                  <span className="text-[32px] text-primary font-black tabular-nums leading-none">
+                    ₹{meal.priceInr}
+                  </span>
+                </div>
               </div>
             </div>
+
+            {/* Senior Friendly Callout Read-Back Prompt */}
+            <div className="rounded-xl bg-primary-fixed p-3.5 mb-4 text-center shadow-sm border border-primary/20">
+              <p className="text-[14px] text-on-primary-fixed mb-1 font-bold">
+                {language === "te"
+                  ? "దయచేసి గట్టిగా చెప్పండి:"
+                  : language === "hi"
+                    ? "कृपया बोलकर पुष्टि करें:"
+                    : "Please Confirm Out Loud:"}
+              </p>
+              <p className="text-[19px] sm:text-[20px] text-on-primary-fixed leading-tight font-extrabold">
+                “{readBackQuestion}”
+              </p>
+            </div>
+
+            {/* Massive Tactile Touch Buttons */}
+            <div className="space-y-3">
+              {/* Primary Affirmative Action */}
+              <button
+                type="button"
+                id="confirmBtn"
+                onClick={handleConfirm}
+                disabled={orderStatus !== "idle"}
+                className={`w-full min-h-[68px] px-4 rounded-xl font-extrabold text-[20px] flex items-center justify-center gap-3 shadow-md active:translate-y-0.5 transition-all cursor-pointer ${
+                  orderStatus === "confirmed"
+                    ? "bg-[#065F46] text-surface-container-lowest"
+                    : "bg-[#ea580c] hover:bg-[#c2410c] text-white"
+                }`}
+                style={{ border: "2px solid #431407" }}
+              >
+                {orderStatus === "placing" ? (
+                  <>
+                    <span className="material-symbols-outlined text-[30px] animate-spin">
+                      refresh
+                    </span>
+                    <span>
+                      {language === "te"
+                        ? "ఆర్డర్ జరుగుతోంది..."
+                        : language === "hi"
+                          ? "ऑर्डर हो रहा है..."
+                          : "PLACING YOUR ORDER..."}
+                    </span>
+                  </>
+                ) : orderStatus === "confirmed" ? (
+                  <>
+                    <span className="material-symbols-outlined text-[30px] material-symbols-filled">
+                      check_circle
+                    </span>
+                    <span>
+                      {language === "te"
+                        ? "ఆర్డర్ ఖరారైంది!"
+                        : language === "hi"
+                          ? "ऑर्डर स्वीकृत!"
+                          : "ORDER CONFIRMED!"}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="material-symbols-outlined text-[30px] material-symbols-filled">
+                      check_circle
+                    </span>
+                    <span>
+                      {language === "te"
+                        ? "అవును, భోజనం ఆర్డర్ చేయండి"
+                        : language === "hi"
+                          ? "हाँ, भोजन ऑर्डर करें"
+                          : "YES, ORDER FOOD"}
+                    </span>
+                  </>
+                )}
+              </button>
+
+              {/* Dismissal / Correction Action */}
+              <button
+                type="button"
+                id="cancelBtn"
+                onClick={onChangeDish}
+                className="w-full min-h-[58px] px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-bold text-[18px] flex items-center justify-center gap-2 active:translate-y-0.5 transition-all cursor-pointer"
+                style={{ border: "2px solid #431407" }}
+              >
+                <span className="material-symbols-outlined text-[24px]">
+                  cancel
+                </span>
+                <span>
+                  {language === "te"
+                    ? "వంటకం మార్చండి / రద్దు చేయండి"
+                    : language === "hi"
+                      ? "व्यंजन बदलें / रद्द करें"
+                      : "CHANGE DISH / CANCEL"}
+                </span>
+              </button>
+            </div>
+          </div>
 
           {/* Voice Mic Dock & Listening State */}
           <div className="flex flex-col items-center justify-center text-center pt-2 pb-4">
@@ -521,7 +526,7 @@ export function MealConfirmView({
                 </>
               ) : language === "hi" ? (
                 <>
-                  ऊपर दिया बटन दबाएँ या बस <span className="text-on-surface font-extrabold">“हाँ”</span> లేదా <span className="text-on-surface font-extrabold">“नहीं”</span> बोलें
+                  ऊपर दिया बटन दबाएँ या बस <span className="text-on-surface font-extrabold">“हाँ”</span> या <span className="text-on-surface font-extrabold">“नहीं”</span> बोलें
                 </>
               ) : (
                 <>
@@ -568,13 +573,13 @@ export function MealConfirmView({
                   ? language === "te"
                     ? "వింటున్నాం... “అవును” లేదా “కాదు”"
                     : language === "hi"
-                    ? "सुन रहे हैं... “हाँ” या “नहीं”"
-                    : "Listening... “Yes” or “No”"
+                      ? "सुन रहे हैं... “हाँ” या “नहीं”"
+                      : "Listening... “Yes” or “No”"
                   : language === "te"
-                  ? "వాయిస్ మైక్ సిద్ధంగా ఉంది"
-                  : language === "hi"
-                  ? "वॉइस माइक तैयार है"
-                  : "Tap mic to speak ‘Yes’ or ‘No’"}
+                    ? "వాయిస్ మైక్ సిద్ధంగా ఉంది"
+                    : language === "hi"
+                      ? "वॉइस माइक तैयार है"
+                      : "Tap mic to speak ‘Yes’ or ‘No’"}
               </span>
             </div>
           </div>
