@@ -141,7 +141,7 @@ export function LiveTripTrackerView({
             <div className="flex items-center gap-2 min-w-0">
               <ImageWithFallback
                 src={RIDEGO_IMAGES.logo}
-                alt="RideGo Logo"
+                alt="UGO Logo"
                 className="h-8 w-auto object-contain shrink-0"
                 fallbackIcon="directions_car"
                 fallbackClassName="h-8 w-8 rounded-lg bg-primary text-on-primary shrink-0"

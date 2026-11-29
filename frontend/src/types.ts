@@ -141,7 +141,7 @@ export interface UserPreferences {
 }
 
 export interface VoiceIntentResponse {
-  intent: "book_ride" | "emergency" | "call_family" | "info";
+  intent: "book_ride" | "emergency" | "call_family" | "info" | "order_meal" | "medicine_refill";
   destinationName: string;
   destinationAddress: string;
   vehicleType: string;

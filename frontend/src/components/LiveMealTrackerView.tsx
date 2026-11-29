@@ -36,22 +36,22 @@ export function LiveMealTrackerView({
     language === "te"
       ? meal.nameTe
       : language === "hi"
-      ? meal.nameHi
-      : meal.nameEn;
+        ? meal.nameHi
+        : meal.nameEn;
 
   const mealRest =
     language === "te"
       ? meal.restaurantTe
       : language === "hi"
-      ? meal.restaurantHi
-      : meal.restaurantEn;
+        ? meal.restaurantHi
+        : meal.restaurantEn;
 
   const spokenUpdateText =
     language === "te"
       ? `మీ ${mealName} ${mealRest} వద్ద తాజాగా తయారవుతోంది. డెలివరీ ఏజెంట్ సురేశ్ గారు ${order.etaMinutes} నిమిషాల్లో మీ ఇంటికి చేరుకుంటారు.`
       : language === "hi"
-      ? `आपका ${mealName} ${mealRest} में ताज़ा तैयार हो रहा है। डिलीवरी पार्टनर सुरेश जी ${order.etaMinutes} मिनट में आपके घर पहुँचेंगे।`
-      : `Your ${meal.nameEn} is being prepared fresh at ${meal.restaurantEn}. Arriving in ${order.etaMinutes} minutes.`;
+        ? `आपका ${mealName} ${mealRest} में ताज़ा तैयार हो रहा है। डिलीवरी पार्टनर सुरेश जी ${order.etaMinutes} मिनट में आपके घर पहुँचेंगे।`
+        : `Your ${meal.nameEn} is being prepared fresh at ${meal.restaurantEn}. Arriving in ${order.etaMinutes} minutes.`;
 
   // Auto-speak arrival update on mount
   useEffect(() => {
@@ -73,8 +73,8 @@ export function LiveMealTrackerView({
       language === "te"
         ? `నమస్కారం! తాతయ్య గారి కోసం ${mealRest} నుండి ${mealName} ఆర్డర్ చేయబడింది. డెలివరీ ఏజెంట్ సురేశ్ గారు ${order.etaMinutes} నిమిషాల్లో వస్తున్నారు.`
         : language === "hi"
-        ? `नमस्ते! दादाजी के लिए ${mealRest} से ${mealName} ऑर्डर किया गया है। डिलीवरी एजेंट सुरेश जी ${order.etaMinutes} मिनट में पहुँच रहे हैं।`
-        : `Hello! Food order placed for Dadaji from ${mealRest}: ${meal.nameEn}. Delivery partner Suresh M. arrives in ${order.etaMinutes} mins.`;
+          ? `नमस्ते! दादाजी के लिए ${mealRest} से ${mealName} ऑर्डर किया गया है। डिलीवरी एजेंट सुरेश जी ${order.etaMinutes} मिनट में पहुँच रहे हैं।`
+          : `Hello! Food order placed for Dadaji from ${mealRest}: ${meal.nameEn}. Delivery partner Suresh M. arrives in ${order.etaMinutes} mins.`;
 
     if (navigator.share) {
       navigator
@@ -83,7 +83,7 @@ export function LiveMealTrackerView({
           text: shareText,
           url: window.location.href,
         })
-        .catch(() => {});
+        .catch(() => { });
     } else {
       const waUrl = `https://api.whatsapp.com/send?phone=${order.guardianPhone.replace(
         /[^0-9]/g,
@@ -193,8 +193,8 @@ export function LiveMealTrackerView({
                   {language === "te"
                     ? "భోజనం ఆర్డర్ ఖరారైంది!"
                     : language === "hi"
-                    ? "भोजन ऑर्डर हो गया!"
-                    : "Food Order Placed!"}
+                      ? "भोजन ऑर्डर हो गया!"
+                      : "Food Order Placed!"}
                 </h2>
               </div>
               <span className="bg-surface-container-lowest/20 px-3 py-1 rounded-full text-[14px] font-bold text-surface-container-lowest">
@@ -211,11 +211,10 @@ export function LiveMealTrackerView({
                 type="button"
                 aria-label="Replay announcement aloud"
                 onClick={handleToggleAnnouncement}
-                className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition-transform cursor-pointer ${
-                  isAnnouncementSpeaking
-                    ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
-                    : "bg-surface-container-lowest text-[#065F46] hover:bg-surface-container-high"
-                }`}
+                className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 shadow-sm active:scale-95 transition-transform cursor-pointer ${isAnnouncementSpeaking
+                  ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
+                  : "bg-surface-container-lowest text-[#065F46] hover:bg-surface-container-high"
+                  }`}
               >
                 <span
                   className="material-symbols-outlined text-[28px] material-symbols-filled"
@@ -229,8 +228,8 @@ export function LiveMealTrackerView({
                   {language === "te"
                     ? "వాయిస్ అప్‌డేట్ (వినండి):"
                     : language === "hi"
-                    ? "वॉइस अपडेट (सुनें):"
-                    : "Spoken Voice Update"}
+                      ? "वॉइस अपडेट (सुनें):"
+                      : "Spoken Voice Update"}
                 </span>
                 <p className="text-[16px] text-surface-container-lowest font-medium leading-snug mt-0.5">
                   “{spokenUpdateText}”
@@ -247,15 +246,15 @@ export function LiveMealTrackerView({
                 {language === "te"
                   ? "వంటశాలలో తాజా భోజనం తయారవుతోంది"
                   : language === "hi"
-                  ? "रसोई में ताज़ा भोजन तैयार हो रहा है"
-                  : "Fresh Meal Being Cooked"}
+                    ? "रसोई में ताज़ा भोजन तैयार हो रहा है"
+                    : "Fresh Meal Being Cooked"}
               </span>
               <span className="text-on-surface-variant text-[14px] font-bold">
                 {language === "te"
                   ? "దశ 2 / 4"
                   : language === "hi"
-                  ? "चरण 2 / 4"
-                  : "Step 2 of 4"}
+                    ? "चरण 2 / 4"
+                    : "Step 2 of 4"}
               </span>
             </div>
 
@@ -295,8 +294,8 @@ export function LiveMealTrackerView({
               {language === "te"
                 ? `చెల్లించారు ₹${meal.priceInr}`
                 : language === "hi"
-                ? `भुगतान ₹${meal.priceInr}`
-                : `Paid ₹${meal.priceInr}`}
+                  ? `भुगतान ₹${meal.priceInr}`
+                  : `Paid ₹${meal.priceInr}`}
             </span>
           </div>
 
@@ -314,15 +313,15 @@ export function LiveMealTrackerView({
                   {language === "te"
                     ? `${order.etaMinutes} నిమిషాల్లో రాక`
                     : language === "hi"
-                    ? `${order.etaMinutes} मिनट में पहुँच`
-                    : `Arriving in ${order.etaMinutes} mins`}
+                      ? `${order.etaMinutes} मिनट में पहुँच`
+                      : `Arriving in ${order.etaMinutes} mins`}
                 </p>
                 <p className="text-[15px] text-primary font-bold truncate">
                   {language === "te"
                     ? `దారిలో ఉంది • ${mealRest}`
                     : language === "hi"
-                    ? `रास्ते में • ${mealRest}`
-                    : `On the way • ${meal.restaurantEn}`}
+                      ? `रास्ते में • ${mealRest}`
+                      : `On the way • ${meal.restaurantEn}`}
                 </p>
               </div>
             </div>
@@ -354,8 +353,8 @@ export function LiveMealTrackerView({
                   {language === "te"
                     ? "జొమాటో & స్విగ్గీ ధృవీకరించిన భాగస్వామి"
                     : language === "hi"
-                    ? "ज़ोमैटो व स्विगी सत्यापित पार्टनर"
-                    : "Zomato & Swiggy Verified Partner"}
+                      ? "ज़ोमैटो व स्विगी सत्यापित पार्टनर"
+                      : "Zomato & Swiggy Verified Partner"}
                 </p>
                 <div className="inline-flex items-center gap-1.5 bg-[#e8f5e9] text-[#065F46] px-2.5 py-1 rounded-lg mt-1.5 text-[14px]">
                   <span
@@ -368,8 +367,8 @@ export function LiveMealTrackerView({
                     • {language === "te"
                       ? "సీనియర్ కేర్ సర్టిఫైడ్"
                       : language === "hi"
-                      ? "सीनियर केयर प्रमाणित"
-                      : "Senior Care Certified"}
+                        ? "सीनियर केयर प्रमाणित"
+                        : "Senior Care Certified"}
                   </span>
                 </div>
               </div>
@@ -387,15 +386,15 @@ export function LiveMealTrackerView({
                   {language === "te"
                     ? "డ్రైవర్‌కు ఇచ్చిన సూచన:"
                     : language === "hi"
-                    ? "ड्राइवर को दिया निर्देश:"
-                    : "Delivery Driver Note:"}
+                      ? "ड्राइवर को दिया निर्देश:"
+                      : "Delivery Driver Note:"}
                 </span>
                 <p className="text-[15px] text-on-surface-variant font-semibold">
                   {language === "te"
                     ? "“దయచేసి రెండుసార్లు కాలింగ్ బెల్ కొట్టి గట్టిగా మాట్లాడండి.”"
                     : language === "hi"
-                    ? "“कृपया दो बार घंटी बजाएँ और ज़ोर से बोलें।”"
-                    : "“Please ring bell twice & speak loudly.”"}
+                      ? "“कृपया दो बार घंटी बजाएँ और ज़ोर से बोलें।”"
+                      : "“Please ring bell twice & speak loudly.”"}
                 </p>
               </div>
             </div>
@@ -413,8 +412,8 @@ export function LiveMealTrackerView({
                 {language === "te"
                   ? `డ్రైవర్‌కి కాల్ చేయండి (${order.driverName.split(" ")[0]})`
                   : language === "hi"
-                  ? `डिलीवरी पार्टनर को कॉल करें (${order.driverName.split(" ")[0]})`
-                  : `Call Delivery Agent (${order.driverName.split(" ")[0]})`}
+                    ? `डिलीवरी पार्टनर को कॉल करें (${order.driverName.split(" ")[0]})`
+                    : `Call Delivery Agent (${order.driverName.split(" ")[0]})`}
               </span>
             </a>
           </section>
@@ -431,8 +430,8 @@ export function LiveMealTrackerView({
                 {language === "te"
                   ? "గార్డియన్ ఫుడ్ అలర్ట్ యాక్టివ్"
                   : language === "hi"
-                  ? "गार्डियन फ़ूड अलर्ट सक्रिय"
-                  : "Guardian Food Alert Active"}
+                    ? "गार्डियन फ़ूड अलर्ट सक्रिय"
+                    : "Guardian Food Alert Active"}
               </h3>
             </div>
             <p className="text-[16px] text-on-surface leading-snug font-medium">
@@ -476,8 +475,8 @@ export function LiveMealTrackerView({
                 {language === "te"
                   ? "కుటుంబంతో డెలివరీ షేర్ చేయండి"
                   : language === "hi"
-                  ? "परिवार के साथ साझा करें"
-                  : "SHARE DELIVERY WITH FAMILY"}
+                    ? "परिवार के साथ साझा करें"
+                    : "SHARE DELIVERY WITH FAMILY"}
               </span>
             </button>
 
@@ -486,8 +485,8 @@ export function LiveMealTrackerView({
                 {language === "te"
                   ? "✓ కుటుంబ సభ్యులకు మెసేజ్ షేర్ చేయబడింది!"
                   : language === "hi"
-                  ? "✓ परिवार के सदस्य को संदेश भेजा गया!"
-                  : "✓ Delivery update shared with family member!"}
+                    ? "✓ परिवार के सदस्य को संदेश भेजा गया!"
+                    : "✓ Delivery update shared with family member!"}
               </p>
             )}
           </section>
@@ -506,16 +505,16 @@ export function LiveMealTrackerView({
                 {language === "te"
                   ? "సీనియర్ కేర్ హెల్ప్‌లైన్ (24/7 సహాయం)"
                   : language === "hi"
-                  ? "सीनियर केयर हेल्पलाइन (24/7 सहायता)"
-                  : "Senior Care Helpline (24/7 Support)"}
+                    ? "सीनियर केयर हेल्पलाइन (24/7 सहायता)"
+                    : "Senior Care Helpline (24/7 Support)"}
               </span>
             </a>
             <p className="text-[14px] text-on-surface-variant text-center font-medium">
               {language === "te"
                 ? "ఏదైనా సందేహం ఉంటే పై ఫోన్ నంబర్‌కు కాల్ చేయండి లేదా మైక్ ద్వారా అడగండి."
                 : language === "hi"
-                ? "कोई भी सवाल पूछने के लिए ऊपर दिए नंबर पर कॉल करें या माइक से बोलें।"
-                : "Speak any question or tap the phone icon anytime for human support."}
+                  ? "कोई भी सवाल पूछने के लिए ऊपर दिए नंबर पर कॉल करें या माइक से बोलें।"
+                  : "Speak any question or tap the phone icon anytime for human support."}
             </p>
           </div>
 
@@ -533,8 +532,8 @@ export function LiveMealTrackerView({
                 {language === "te"
                   ? "భోజనం అందింది / హోమ్‌కి వెళ్ళండి"
                   : language === "hi"
-                  ? "भोजन प्राप्त हुआ / होम पर जाएँ"
-                  : "Food Delivered / Return to Home"}
+                    ? "भोजन प्राप्त हुआ / होम पर जाएँ"
+                    : "Food Delivered / Return to Home"}
               </span>
             </button>
           </div>

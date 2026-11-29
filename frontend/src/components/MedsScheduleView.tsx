@@ -36,15 +36,15 @@ export function MedsScheduleView({
     language === "te"
       ? "“ఈ నెలకు తాతయ్య గారి బీపీ మరియు షుగర్ మందులను రీఫిల్ చేయండి...”"
       : language === "hi"
-      ? "“इस महीने के लिए दादाजी की बीपी और शुगर की दवाइयाँ रीफ़िल करें...”"
-      : "“Refill Dadaji’s blood pressure and sugar medicines for this month...”";
+        ? "“इस महीने के लिए दादाजी की बीपी और शुगर की दवाइयाँ रीफ़िल करें...”"
+        : "“Refill Dadaji’s blood pressure and sugar medicines for this month...”";
 
   const voiceIntro =
     language === "te"
       ? "మీ ప్రిస్క్రిప్షన్ ఆధారంగా టెల్మిసార్టన్ బీపీ మందులు మరియు మెట్‌ఫార్మిన్ షుగర్ మందులు రీఫిల్ చేయడానికి సిద్ధంగా ఉన్నాయి. క్రింద రీఫిల్ బటన్ నొక్కండి లేదా మైక్ ద్వారా చెప్పండి."
       : language === "hi"
-      ? "आपकी पर्ची के अनुसार टेलमिसार्टन बीपी दवा और मेटफॉर्मिन शुगर दवा रीफ़िल के लिए तैयार हैं। नीचे रीफ़िल दबाएँ या बोलकर ऑर्डर करें।"
-      : "Based on Dadaji's doctor prescription, Telmisartan BP medicine and Metformin sugar medicine are ready for refill. Tap refill below or speak to order.";
+        ? "आपकी पर्ची के अनुसार टेलमिसार्टन बीपी दवा और मेटफॉर्मिन शुगर दवा रीफ़िल के लिए तैयार हैं। नीचे रीफ़िल दबाएँ या बोलकर ऑर्डर करें।"
+        : "Based on Dadaji's doctor prescription, Telmisartan BP medicine and Metformin sugar medicine are ready for refill. Tap refill below or speak to order.";
 
   // Auto-announce on screen entry
   useEffect(() => {
@@ -71,8 +71,8 @@ export function MedsScheduleView({
       language === "te"
         ? `${medNameLocal} (₹${price}) డెలివరీ కోసం క్యూలో ఉంచబడింది!`
         : language === "hi"
-        ? `${medNameLocal} (₹${price}) डिलीवरी के लिए जोड़ दी गई है!`
-        : `${medNameEn} (₹${price}) queued for delivery!`;
+          ? `${medNameLocal} (₹${price}) डिलीवरी के लिए जोड़ दी गई है!`
+          : `${medNameEn} (₹${price}) queued for delivery!`;
 
     setToastMessage(displayMsg);
     onToggleSpeech?.(displayMsg, `meds-confirm-${medId}`);
@@ -133,8 +133,8 @@ export function MedsScheduleView({
                 {language === "te"
                   ? "నేటి మందుల షెడ్యూల్"
                   : language === "hi"
-                  ? "आज का दवा शेड्यूल"
-                  : "Today Meds Schedule"}
+                    ? "आज का दवा शेड्यूल"
+                    : "Today Meds Schedule"}
               </span>
             </div>
           </div>
@@ -148,11 +148,10 @@ export function MedsScheduleView({
                   type="button"
                   onClick={() => onLanguageChange(btn.code)}
                   aria-label={btn.aria}
-                  className={`min-w-[32px] h-[32px] px-2 rounded-full text-xs font-bold transition-all ${
-                    language === btn.code
-                      ? "bg-[#97f5cc] text-[#002116] shadow-xs"
-                      : "text-white hover:bg-[#065f46]"
-                  }`}
+                  className={`min-w-[32px] h-[32px] px-2 rounded-full text-xs font-bold transition-all ${language === btn.code
+                    ? "bg-[#97f5cc] text-[#002116] shadow-xs"
+                    : "text-white hover:bg-[#065f46]"
+                    }`}
                 >
                   {btn.label}
                 </button>
@@ -197,11 +196,10 @@ export function MedsScheduleView({
               type="button"
               onClick={handleReplay}
               aria-label="Replay recognized speech"
-              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors active:scale-95 text-xs font-bold ${
-                isIntroSpeaking
-                  ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
-                  : "bg-surface-container-highest text-on-surface hover:bg-surface-dim"
-              }`}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full transition-colors active:scale-95 text-xs font-bold ${isIntroSpeaking
+                ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
+                : "bg-surface-container-highest text-on-surface hover:bg-surface-dim"
+                }`}
             >
               <span className="material-symbols-outlined text-[18px] text-[#004532] material-symbols-filled">
                 {isIntroSpeaking ? "stop" : "volume_up"}
@@ -213,8 +211,8 @@ export function MedsScheduleView({
             {language === "te"
               ? "స్పష్టంగా విన్న మాటలు:"
               : language === "hi"
-              ? "स्पष्ट सुना गया:"
-              : "HEARD CLEARLY:"}
+                ? "स्पष्ट सुना गया:"
+                : "HEARD CLEARLY:"}
           </div>
           <p className="text-[19px] sm:text-[20px] font-bold text-[#004532] italic leading-snug">
             {heardText}
@@ -231,8 +229,8 @@ export function MedsScheduleView({
               {language === "te"
                 ? "మందు పేరు చెప్పండి లేదా క్రింద రీఫిల్ నొక్కండి"
                 : language === "hi"
-                ? "दवा का नाम बोलें या नीचे रीफ़िल दबाएँ"
-                : "Say medicine name or tap refill below"}
+                  ? "दवा का नाम बोलें या नीचे रीफ़िल दबाएँ"
+                  : "Say medicine name or tap refill below"}
             </span>
           </div>
         </div>
@@ -251,8 +249,8 @@ export function MedsScheduleView({
                   {language === "te"
                     ? "నెలవారీ రొటీన్"
                     : language === "hi"
-                    ? "मासिक रूटीन"
-                    : "Monthly Routine"}
+                      ? "मासिक रूटीन"
+                      : "Monthly Routine"}
                 </span>
               </span>
               <span className="text-[24px] font-extrabold text-on-surface">₹140</span>
@@ -271,15 +269,15 @@ export function MedsScheduleView({
                 {language === "te"
                   ? "(30 మాత్రలు • 1 స్ట్రిప్)"
                   : language === "hi"
-                  ? "(30 गोलियाँ • 1 स्ट्रिप)"
-                  : "(30 Tablets • 1 Strip)"}
+                    ? "(30 गोलियाँ • 1 स्ट्रिप)"
+                    : "(30 Tablets • 1 Strip)"}
               </span>
               <p className="text-[16px] font-medium text-on-surface-variant mt-0.5">
                 {language === "te"
                   ? "రక్తపోటు (BP) నియంత్రణ కోసం • అల్పాహారం తర్వాత రోజుకు 1 మాత్ర"
                   : language === "hi"
-                  ? "रक्तचाप (BP) नियंत्रण के लिए • नाश्ते के बाद रोजाना 1 गोली"
-                  : "For Blood Pressure Control • 1 Tablet Daily After Breakfast"}
+                    ? "रक्तचाप (BP) नियंत्रण के लिए • नाश्ते के बाद रोजाना 1 गोली"
+                    : "For Blood Pressure Control • 1 Tablet Daily After Breakfast"}
               </p>
             </div>
 
@@ -292,8 +290,8 @@ export function MedsScheduleView({
                   {language === "te"
                     ? "అపోలో ఫార్మసీ ధృవీకరించింది"
                     : language === "hi"
-                    ? "अपोलो फार्मेसी सत्यापित"
-                    : "Apollo Pharmacy Verified"}
+                      ? "अपोलो फार्मेसी सत्यापित"
+                      : "Apollo Pharmacy Verified"}
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#97f5cc] text-[#002115] text-[14px] font-semibold">
@@ -302,8 +300,8 @@ export function MedsScheduleView({
                   {language === "te"
                     ? "రేపు ఉదయం 11:00 AM రాక"
                     : language === "hi"
-                    ? "कल सुबह 11:00 AM पहुँच"
-                    : "Arriving Tomorrow, 11 AM"}
+                      ? "कल सुबह 11:00 AM पहुँच"
+                      : "Arriving Tomorrow, 11 AM"}
                 </span>
               </span>
             </div>
@@ -320,24 +318,23 @@ export function MedsScheduleView({
                 )
               }
               aria-label="Refill BP Meds for 140 rupees"
-              className={`w-full h-14 min-h-[56px] mt-1 rounded-xl flex items-center justify-between px-5 font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
-                confirmedMeds["bp"]
-                  ? "bg-[#065f46] text-white opacity-90"
-                  : "bg-[#004532] text-white hover:bg-[#065f46]"
-              }`}
+              className={`w-full h-14 min-h-[56px] mt-1 rounded-xl flex items-center justify-between px-5 font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer ${confirmedMeds["bp"]
+                ? "bg-[#065f46] text-white opacity-90"
+                : "bg-[#004532] text-white hover:bg-[#065f46]"
+                }`}
             >
               <span className="text-[17px] font-extrabold">
                 {confirmedMeds["bp"]
                   ? language === "te"
                     ? "డెలివరీ నిర్ధారించబడింది! • ₹140"
                     : language === "hi"
-                    ? "डिलीवरी सुनिश्चित हो गई! • ₹140"
-                    : "Confirmed for Delivery! • ₹140"
+                      ? "डिलीवरी सुनिश्चित हो गई! • ₹140"
+                      : "Confirmed for Delivery! • ₹140"
                   : language === "te"
-                  ? "బీపీ మందులు రీఫిల్ చేయండి • ₹140"
-                  : language === "hi"
-                  ? "बीपी दवा रीफ़िल करें • ₹140"
-                  : "Refill BP Meds • ₹140"}
+                    ? "బీపీ మందులు రీఫిల్ చేయండి • ₹140"
+                    : language === "hi"
+                      ? "बीपी दवा रीफ़िल करें • ₹140"
+                      : "Refill BP Meds • ₹140"}
               </span>
               <span className="material-symbols-outlined text-[24px]">
                 {confirmedMeds["bp"] ? "done_all" : "arrow_forward"}
@@ -357,8 +354,8 @@ export function MedsScheduleView({
                   {language === "te"
                     ? "నెలవారీ రొటీన్"
                     : language === "hi"
-                    ? "मासिक रूटीन"
-                    : "Monthly Routine"}
+                      ? "मासिक रूटीन"
+                      : "Monthly Routine"}
                 </span>
               </span>
               <span className="text-[24px] font-extrabold text-on-surface">₹110</span>
@@ -377,15 +374,15 @@ export function MedsScheduleView({
                 {language === "te"
                   ? "(60 మాత్రలు • 2 స్ట్రిప్స్)"
                   : language === "hi"
-                  ? "(60 गोलियाँ • 2 स्ट्रिप्स)"
-                  : "(60 Tablets • 2 Strips)"}
+                    ? "(60 गोलियाँ • 2 स्ट्रिप्स)"
+                    : "(60 Tablets • 2 Strips)"}
               </span>
               <p className="text-[16px] font-medium text-on-surface-variant mt-0.5">
                 {language === "te"
                   ? "షుగర్ / డయాబెటిస్ నియంత్రణ కోసం • ఉదయం మరియు రాత్రి 1 మాత్ర"
                   : language === "hi"
-                  ? "शुगर / डायबिटीज नियंत्रण के लिए • सुबह और रात 1-1 गोली"
-                  : "For Sugar / Diabetes Maintenance • 1 Tab Morning & Night"}
+                    ? "शुगर / डायबिटीज नियंत्रण के लिए • सुबह और रात 1-1 गोली"
+                    : "For Sugar / Diabetes Maintenance • 1 Tab Morning & Night"}
               </p>
             </div>
 
@@ -398,8 +395,8 @@ export function MedsScheduleView({
                   {language === "te"
                     ? "ఫార్మ్‌ఈజీ ధృవీకరించింది"
                     : language === "hi"
-                    ? "फार्मईज़ी सत्यापित"
-                    : "PharmEasy Verified"}
+                      ? "फार्मईज़ी सत्यापित"
+                      : "PharmEasy Verified"}
                 </span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#97f5cc] text-[#002115] text-[14px] font-semibold">
@@ -408,8 +405,8 @@ export function MedsScheduleView({
                   {language === "te"
                     ? "రేపు మధ్యాహ్నం 2:00 PM రాక"
                     : language === "hi"
-                    ? "कल दोपहर 2:00 PM पहुँच"
-                    : "Arriving Tomorrow, 2 PM"}
+                      ? "कल दोपहर 2:00 PM पहुँच"
+                      : "Arriving Tomorrow, 2 PM"}
                 </span>
               </span>
             </div>
@@ -426,24 +423,23 @@ export function MedsScheduleView({
                 )
               }
               aria-label="Refill Sugar Meds for 110 rupees"
-              className={`w-full h-14 min-h-[56px] mt-1 rounded-xl flex items-center justify-between px-5 font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
-                confirmedMeds["sugar"]
-                  ? "bg-[#065f46] text-white opacity-90"
-                  : "bg-[#004532] text-white hover:bg-[#065f46]"
-              }`}
+              className={`w-full h-14 min-h-[56px] mt-1 rounded-xl flex items-center justify-between px-5 font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer ${confirmedMeds["sugar"]
+                ? "bg-[#065f46] text-white opacity-90"
+                : "bg-[#004532] text-white hover:bg-[#065f46]"
+                }`}
             >
               <span className="text-[17px] font-extrabold">
                 {confirmedMeds["sugar"]
                   ? language === "te"
                     ? "డెలివరీ నిర్ధారించబడింది! • ₹110"
                     : language === "hi"
-                    ? "डिलीवरी सुनिश्चित हो गई! • ₹110"
-                    : "Confirmed for Delivery! • ₹110"
+                      ? "डिलीवरी सुनिश्चित हो गई! • ₹110"
+                      : "Confirmed for Delivery! • ₹110"
                   : language === "te"
-                  ? "షుగర్ మందులు రీఫిల్ చేయండి • ₹110"
-                  : language === "hi"
-                  ? "शुगर दवा रीफ़िल करें • ₹110"
-                  : "Refill Sugar Meds • ₹110"}
+                    ? "షుగర్ మందులు రీఫిల్ చేయండి • ₹110"
+                    : language === "hi"
+                      ? "शुगर दवा रीफ़िल करें • ₹110"
+                      : "Refill Sugar Meds • ₹110"}
               </span>
               <span className="material-symbols-outlined text-[24px]">
                 {confirmedMeds["sugar"] ? "done_all" : "arrow_forward"}
@@ -462,15 +458,15 @@ export function MedsScheduleView({
               {language === "te"
                 ? "వైద్యుల చెల్లుబాటు అయ్యే ప్రిస్క్రిప్షన్ ఫైల్ చేయబడింది"
                 : language === "hi"
-                ? "वैध डॉक्टर प्रिस्क्रिप्शन रिकॉर्ड में दर्ज है"
-                : "Valid Dr. Prescription on File"}
+                  ? "वैध डॉक्टर प्रिस्क्रिप्शन रिकॉर्ड में दर्ज है"
+                  : "Valid Dr. Prescription on File"}
             </span>
             <p className="text-[14px] font-medium text-on-surface-variant mt-0.5">
               {language === "te"
                 ? "డాక్టర్ ఎస్. రామనాథన్ (కార్డియాలజిస్ట్) • 12 అక్టోబర్ 2024న పునరుద్ధరించబడింది"
                 : language === "hi"
-                ? "डॉ. एस. रामनाथन (कार्डियोलॉजिस्ट) • 12 अक्टूबर 2024 को नवीनीकृत"
-                : "Dr. S. Ramanathan (Cardiologist) • Renewed 12 Oct 2024"}
+                  ? "डॉ. एस. रामनाथन (कार्डियोलॉजिस्ट) • 12 अक्टूबर 2024 को नवीनीकृत"
+                  : "Dr. S. Ramanathan (Cardiologist) • Renewed 12 Oct 2024"}
             </p>
           </div>
         </aside>

@@ -120,7 +120,7 @@ export function HelpSosView({
           <div>
             <h2 className="text-[22px] font-extrabold">{copy.sosEmergencyBanner}</h2>
             <p className="text-base font-semibold">
-              Tap below for immediate 24x7 RideGo safety desk or emergency services
+              Tap below for immediate 24x7 UGO safety desk or emergency services
             </p>
           </div>
         </div>
@@ -128,11 +128,11 @@ export function HelpSosView({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <button
             type="button"
-            onClick={() => handleCall("RideGo 24x7 Senior Safety Desk", "1800-102-7433")}
+            onClick={() => handleCall("UGO 24x7 Senior Safety Desk", "1800-102-7433")}
             className="min-h-[58px] px-4 rounded-xl bg-secondary-container text-on-secondary font-bold text-lg flex items-center justify-center gap-2 shadow-sm hover:bg-secondary transition-colors"
           >
             <span className="material-symbols-outlined">support_agent</span>
-            <span>RideGo SOS</span>
+            <span>UGO SOS</span>
           </button>
           <button
             type="button"

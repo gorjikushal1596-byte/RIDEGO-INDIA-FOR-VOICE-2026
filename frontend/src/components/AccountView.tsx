@@ -32,10 +32,10 @@ export function AccountView({
     if (onToggleSpeech) {
       const sample =
         language === "te"
-          ? "నమస్కారం, ఇది RideGo వాయిస్ సహాయం. మీ ప్రయాణం సురక్షితంగా ఉంటుంది."
+          ? "నమస్కారం, ఇది UGO వాయిస్ సహాయం. మీ ప్రయాణం సురక్షితంగా ఉంటుంది."
           : language === "hi"
-          ? "नमस्ते, यह RideGo आवाज़ सेवा है। आपकी यात्रा सुरक्षित और सुखद होगी।"
-          : "Hello, this is RideGo senior travel assistance. Your ride will be safe and comfortable.";
+          ? "नमस्ते, यह UGO आवाज़ सेवा है। आपकी यात्रा सुरक्षित और सुखद होगी।"
+          : "Hello, this is UGO senior travel assistance. Your ride will be safe and comfortable.";
       onToggleSpeech(sample, "test-voice");
     } else {
       onTestVoice();

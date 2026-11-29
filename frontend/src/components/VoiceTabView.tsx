@@ -169,7 +169,7 @@ export function VoiceTabView({
             <div className="space-y-1 min-w-0">
               <div className="text-xs font-bold text-primary flex items-center gap-1.5">
                 <span className="material-symbols-outlined text-sm">smart_toy</span>
-                <span>RideGo Assistant</span>
+                <span>UGO Assistant</span>
               </div>
               <p className="text-[18px] font-semibold text-on-surface leading-snug">
                 {lastAssistantReply}

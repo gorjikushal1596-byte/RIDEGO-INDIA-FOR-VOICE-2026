@@ -44,62 +44,62 @@ export function MedsConfirmView({
     ? language === "te"
       ? "60 మాత్రలు (2 స్ట్రిప్స్)"
       : language === "hi"
-      ? "60 गोलियाँ (2 स्ट्रिप्स)"
-      : "60 Tablets (2 Strips)"
+        ? "60 गोलियाँ (2 स्ट्रिप्स)"
+        : "60 Tablets (2 Strips)"
     : language === "te"
-    ? "30 మాత్రలు (1 స్ట్రిప్)"
-    : language === "hi"
-    ? "30 गोलियाँ (1 स्ट्रिप)"
-    : "30 Tablets (1 Strip)";
+      ? "30 మాత్రలు (1 స్ట్రిప్)"
+      : language === "hi"
+        ? "30 गोलियाँ (1 स्ट्रिप)"
+        : "30 Tablets (1 Strip)";
 
   const pillIndication = isSugar
     ? language === "te"
       ? "రోజువారీ ఉదయం & రాత్రి మోతాదు • షుగర్ / డయాబెటిస్ నియంత్రణ"
       : language === "hi"
-      ? "दैनिक सुबह और रात की खुराक • शुगर / डायबिटीज नियंत्रण"
-      : "Daily Morning & Night Dosage • Blood Sugar / Diabetes Control"
+        ? "दैनिक सुबह और रात की खुराक • शुगर / डायबिटीज नियंत्रण"
+        : "Daily Morning & Night Dosage • Blood Sugar / Diabetes Control"
     : language === "te"
-    ? "రోజువారీ ఉదయం మోతాదు • అధిక రక్తపోటు (బీపీ) నియంత్రణ"
-    : language === "hi"
-    ? "दैनिक सुबह की खुराक • उच्च रक्तचाप (बीपी) नियंत्रण"
-    : "Daily Morning Dosage • High Blood Pressure / Hypertension";
+      ? "రోజువారీ ఉదయం మోతాదు • అధిక రక్తపోటు (బీపీ) నియంత్రణ"
+      : language === "hi"
+        ? "दैनिक सुबह की खुराक • उच्च रक्तचाप (बीपी) नियंत्रण"
+        : "Daily Morning Dosage • High Blood Pressure / Hypertension";
 
   const pharmacyName = isSugar ? "PharmEasy Direct" : "Apollo Pharmacy, Jubilee Hills";
   const deliveryEta = isSugar
     ? language === "te"
       ? "రేపు మధ్యాహ్నం 2:00 PM లోపు"
       : language === "hi"
-      ? "कल दोपहर 2:00 PM तक"
-      : "Tomorrow by 2:00 PM"
+        ? "कल दोपहर 2:00 PM तक"
+        : "Tomorrow by 2:00 PM"
     : language === "te"
-    ? "రేపు ఉదయం 11:00 AM లోపు"
-    : language === "hi"
-    ? "कल सुबह 11:00 AM तक"
-    : "Tomorrow by 11:00 AM";
+      ? "రేపు ఉదయం 11:00 AM లోపు"
+      : language === "hi"
+        ? "कल सुबह 11:00 AM तक"
+        : "Tomorrow by 11:00 AM";
 
   const heardText = isSugar
     ? language === "te"
       ? "“ఫార్మ్‌ఈజీ నుండి తాతయ్య గారి కోసం మెట్‌ఫార్మిన్ 500ఎంజీ మందులు రీఫిల్ చేయండి.”"
       : language === "hi"
-      ? "“फार्मईज़ी से दादाजी के लिए मेटफॉर्मिन 500mg दवा रीफ़िल करें।”"
-      : "“Refill Metformin 500mg for Dadaji from PharmEasy.”"
+        ? "“फार्मईज़ी से दादाजी के लिए मेटफॉर्मिन 500mg दवा रीफ़िल करें।”"
+        : "“Refill Metformin 500mg for Dadaji from PharmEasy.”"
     : language === "te"
-    ? "“అపోలో ఫార్మసీ నుండి తాతయ్య గారి కోసం టెల్మిసార్టన్ 40ఎంజీ మందులు రీఫిల్ చేయండి.”"
-    : language === "hi"
-    ? "“अपोलो फार्मेसी से दादाजी के लिए टेलमिसार्टन 40mg दवा रीफ़िल करें।”"
-    : "“Refill Telmisartan 40mg for Dadaji from Apollo Pharmacy.”";
+      ? "“అపోలో ఫార్మసీ నుండి తాతయ్య గారి కోసం టెల్మిసార్టన్ 40ఎంజీ మందులు రీఫిల్ చేయండి.”"
+      : language === "hi"
+        ? "“अपोलो फार्मेसी से दादाजी के लिए टेलमिसार्टन 40mg दवा रीफ़िल करें।”"
+        : "“Refill Telmisartan 40mg for Dadaji from Apollo Pharmacy.”";
 
   const spokenPrompt = isSugar
     ? language === "te"
       ? `ఫార్మ్‌ఈజీ నుండి ₹${priceInr} కు మెట్‌ఫార్మిన్ 500ఎంజీ మందులు రీఫిల్ చేయమంటారా? అవును లేదా రద్దు చెప్పండి.`
       : language === "hi"
-      ? `क्या फार्मईज़ी से ₹${priceInr} में मेटफॉर्मिन 500mg रीफ़िल करूँ? हाँ या रद्द बोलें।`
-      : `Refill Metformin 500mg from PharmEasy for ${priceInr} rupees? Say Yes to confirm or Cancel.`
+        ? `क्या फार्मईज़ी से ₹${priceInr} में मेटफॉर्मिन 500mg रीफ़िल करूँ? हाँ या रद्द बोलें।`
+        : `Refill Metformin 500mg from PharmEasy for ${priceInr} rupees? Say Yes to confirm or Cancel.`
     : language === "te"
-    ? `అపోలో ఫార్మసీ నుండి ₹${priceInr} కు టెల్మిసార్టన్ 40ఎంజీ రీఫిల్ చేయమంటారా? అవును లేదా రద్దు చెప్పండి.`
-    : language === "hi"
-    ? `क्या अपोलो फार्मेसी से ₹${priceInr} में टेलमिसार्टन 40mg रीफ़िल करूँ? हाँ या रद्द बोलें।`
-    : `Refill Telmisartan 40mg from Apollo Pharmacy for ${priceInr} rupees? Say Yes to confirm or Cancel.`;
+      ? `అపోలో ఫార్మసీ నుండి ₹${priceInr} కు టెల్మిసార్టన్ 40ఎంజీ రీఫిల్ చేయమంటారా? అవును లేదా రద్దు చెప్పండి.`
+      : language === "hi"
+        ? `क्या अपोलो फार्मेसी से ₹${priceInr} में टेलमिसार्टन 40mg रीफ़िल करूँ? हाँ या रद्द बोलें।`
+        : `Refill Telmisartan 40mg from Apollo Pharmacy for ${priceInr} rupees? Say Yes to confirm or Cancel.`;
 
   // Auto-announce verification question on screen mount
   useEffect(() => {
@@ -143,8 +143,8 @@ export function MedsConfirmView({
                 {language === "te"
                   ? "1-ట్యాప్ రీఫిల్"
                   : language === "hi"
-                  ? "1-टैप रीफ़िल"
-                  : "One Tap Refill"}
+                    ? "1-टैप रीफ़िल"
+                    : "One Tap Refill"}
               </span>
             </div>
           </div>
@@ -158,11 +158,10 @@ export function MedsConfirmView({
                   type="button"
                   onClick={() => onLanguageChange(btn.code)}
                   aria-label={btn.aria}
-                  className={`min-w-[32px] h-[32px] px-2 rounded-full text-xs font-bold transition-all ${
-                    language === btn.code
-                      ? "bg-[#97f5cc] text-[#002116] shadow-xs"
-                      : "text-white hover:bg-[#065f46]"
-                  }`}
+                  className={`min-w-[32px] h-[32px] px-2 rounded-full text-xs font-bold transition-all ${language === btn.code
+                    ? "bg-[#97f5cc] text-[#002116] shadow-xs"
+                    : "text-white hover:bg-[#065f46]"
+                    }`}
                 >
                   {btn.label}
                 </button>
@@ -206,8 +205,8 @@ export function MedsConfirmView({
                   {language === "te"
                     ? "ప్రిస్క్రిప్షన్ ధృవీకరణ"
                     : language === "hi"
-                    ? "प्रिस्क्रिप्शन सत्यापन"
-                    : "Prescription Verification"}
+                      ? "प्रिस्क्रिप्शन सत्यापन"
+                      : "Prescription Verification"}
                 </span>
               </div>
             </div>
@@ -231,8 +230,8 @@ export function MedsConfirmView({
                 {language === "te"
                   ? "వాయిస్ గుర్తించబడింది • 99% మ్యాచ్"
                   : language === "hi"
-                  ? "आवाज़ पहचानी गई • 99% मेल"
-                  : "Voice Recognized • 99% Match"}
+                    ? "आवाज़ पहचानी गई • 99% मेल"
+                    : "Voice Recognized • 99% Match"}
               </span>
             </div>
             <div className="flex items-center gap-1 bg-surface-container-highest text-on-surface-variant px-2.5 py-1 rounded-full text-xs font-bold">
@@ -257,11 +256,10 @@ export function MedsConfirmView({
             id="replayBtn"
             onClick={handleReplay}
             aria-label="Replay voice order summary"
-            className={`h-12 w-full rounded-xl text-[15px] font-extrabold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer ${
-              isQuestionSpeaking
-                ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
-                : "bg-surface-container-lowest text-primary hover:bg-surface-container-high"
-            }`}
+            className={`h-12 w-full rounded-xl text-[15px] font-extrabold flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer ${isQuestionSpeaking
+              ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
+              : "bg-surface-container-lowest text-primary hover:bg-surface-container-high"
+              }`}
           >
             <span className="material-symbols-outlined text-[24px] material-symbols-filled">
               {isQuestionSpeaking ? "stop" : "play_circle"}
@@ -271,13 +269,13 @@ export function MedsConfirmView({
                 ? language === "te"
                   ? "ఆడియో ఆపండి"
                   : language === "hi"
-                  ? "ऑडियो रोकें"
-                  : "Stop Audio"
+                    ? "ऑडियो रोकें"
+                    : "Stop Audio"
                 : language === "te"
-                ? "వాయిస్ ఆర్డర్ మళ్ళీ వినండి"
-                : language === "hi"
-                ? "वॉयस ऑर्डर फिर सुनें"
-                : "Replay Voice Order"}
+                  ? "వాయిస్ ఆర్డర్ మళ్ళీ వినండి"
+                  : language === "hi"
+                    ? "वॉयस ऑर्डर फिर सुनें"
+                    : "Replay Voice Order"}
             </span>
           </button>
         </div>
@@ -326,8 +324,8 @@ export function MedsConfirmView({
                   {language === "te"
                     ? "అధికారిక ప్రాంతీయ భాగస్వామి"
                     : language === "hi"
-                    ? "अधिकृत क्षेत्रीय सीधा भागीदार"
-                    : "Authorized Regional Direct Partner"}
+                      ? "अधिकृत क्षेत्रीय सीधा भागीदार"
+                      : "Authorized Regional Direct Partner"}
                 </span>
               </div>
             </div>
@@ -345,8 +343,8 @@ export function MedsConfirmView({
                   {language === "te"
                     ? "ఇల్లు (తాతయ్య గారి గది)"
                     : language === "hi"
-                    ? "घर (दादाजी का कमरा)"
-                    : "Home (Dadaji's Room)"}
+                      ? "घर (दादाजी का कमरा)"
+                      : "Home (Dadaji's Room)"}
                 </span>
                 <span className="text-[14px] font-medium text-on-surface-variant truncate">
                   Road No. 12, Banjara Hills, Hyderabad
@@ -368,8 +366,8 @@ export function MedsConfirmView({
                   {language === "te"
                     ? "ఇంటి వద్ద నేరుగా అందజేయబడును"
                     : language === "hi"
-                    ? "सुरक्षित कॉल के साथ घर पर डिलीवरी"
-                    : "Direct doorstep handover with safe call"}
+                      ? "सुरक्षित कॉल के साथ घर पर डिलीवरी"
+                      : "Direct doorstep handover with safe call"}
                 </span>
               </div>
             </div>
@@ -385,8 +383,8 @@ export function MedsConfirmView({
                 {language === "te"
                   ? "యాక్టివ్ డాక్టర్ ప్రిస్క్రిప్షన్ ధృవీకరించబడింది"
                   : language === "hi"
-                  ? "सक्रिय डॉक्टर पर्ची सत्यापित"
-                  : "Active Doctor Rx Verified"}
+                    ? "सक्रिय डॉक्टर पर्ची सत्यापित"
+                    : "Active Doctor Rx Verified"}
               </span>
               <span className="text-[14px] font-medium text-on-surface-variant">
                 Dr. K. Ramanathan, MD (Cardiology)
@@ -437,8 +435,8 @@ export function MedsConfirmView({
                 {language === "te"
                   ? "డెలివరీ సమయంలో నగదు లేదా UPI చెల్లింపు"
                   : language === "hi"
-                  ? "डिलीवरी के समय नकद या UPI से भुगतान"
-                  : "Pay with Cash or UPI upon delivery"}
+                    ? "डिलीवरी के समय नकद या UPI से भुगतान"
+                    : "Pay with Cash or UPI upon delivery"}
               </span>
             </div>
           </div>
@@ -454,8 +452,8 @@ export function MedsConfirmView({
               {language === "te"
                 ? "దయచేసి స్పష్టంగా చెప్పండి"
                 : language === "hi"
-                ? "कृपया ज़ोर से बोलें"
-                : "Please Say Aloud"}
+                  ? "कृपया ज़ोर से बोलें"
+                  : "Please Say Aloud"}
             </span>
           </div>
           <p className="text-[17px] sm:text-[18px] font-bold text-on-secondary-fixed text-center bg-surface-container-lowest p-3 rounded-xl shadow-xs border border-outline-variant/20 leading-snug">
@@ -480,8 +478,8 @@ export function MedsConfirmView({
               {language === "te"
                 ? "అవును, రీఫిల్ నిర్ధారించండి"
                 : language === "hi"
-                ? "हाँ, रीफ़िल स्वीकृत करें"
-                : "YES, CONFIRM REFILL"}
+                  ? "हाँ, रीफ़िल स्वीकृत करें"
+                  : "YES, CONFIRM REFILL"}
             </span>
           </button>
 
@@ -500,8 +498,8 @@ export function MedsConfirmView({
               {language === "te"
                 ? "రద్దు చేయండి / వేరొక మందు ఎంచుకోండి"
                 : language === "hi"
-                ? "रद्द करें / दूसरी दवा चुनें"
-                : "CANCEL / CHANGE MEDICINE"}
+                  ? "रद्द करें / दूसरी दवा चुनें"
+                  : "CANCEL / CHANGE MEDICINE"}
             </span>
           </button>
         </div>
@@ -512,8 +510,8 @@ export function MedsConfirmView({
             {language === "te"
               ? "పైన ఉన్న బటన్ నొక్కండి లేదా మీ ఫోన్ లో మాట్లాడండి:"
               : language === "hi"
-              ? "ऊपर दिया बटन दबाएँ या अपने फ़ोन में बोलें:"
-              : "Tap the button above, or simply speak into your phone:"}
+                ? "ऊपर दिया बटन दबाएँ या अपने फ़ोन में बोलें:"
+                : "Tap the button above, or simply speak into your phone:"}
           </p>
 
           {/* Animated Mic Circle */}
@@ -528,11 +526,10 @@ export function MedsConfirmView({
               type="button"
               onClick={onToggleListening}
               aria-label="Microphone listening toggle"
-              className={`relative w-16 h-16 rounded-full text-on-secondary flex items-center justify-center shadow-lg active:scale-95 transition-transform cursor-pointer ${
-                isListening
-                  ? "bg-secondary ring-4 ring-secondary-fixed animate-pulse"
-                  : "bg-secondary-container hover:bg-secondary"
-              }`}
+              className={`relative w-16 h-16 rounded-full text-on-secondary flex items-center justify-center shadow-lg active:scale-95 transition-transform cursor-pointer ${isListening
+                ? "bg-secondary ring-4 ring-secondary-fixed animate-pulse"
+                : "bg-secondary-container hover:bg-secondary"
+                }`}
             >
               <span className="material-symbols-outlined text-[32px] material-symbols-filled">
                 {isListening ? "stop" : "mic"}
@@ -547,8 +544,8 @@ export function MedsConfirmView({
               {language === "te"
                 ? "వింటున్నాను: “అవును” లేదా “రద్దు” చెప్పండి"
                 : language === "hi"
-                ? "सुन रहा हूँ: “हाँ” या “रद्द” बोलें"
-                : "Listening for: “Yes” or “Cancel”"}
+                  ? "सुन रहा हूँ: “हाँ” या “रद्द” बोलें"
+                  : "Listening for: “Yes” or “Cancel”"}
             </span>
           </div>
 
