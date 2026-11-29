@@ -1,4 +1,4 @@
-import { TabId } from "../types";
+import { LanguageCode, TabId } from "../types";
 import { TranslationCopy } from "../i18n";
 
 interface BottomNavProps {
@@ -7,6 +7,7 @@ interface BottomNavProps {
   onSpeakAction: () => void;
   isListening: boolean;
   copy: TranslationCopy;
+  language?: LanguageCode;
 }
 
 export function BottomNav({
@@ -15,6 +16,7 @@ export function BottomNav({
   onSpeakAction,
   isListening,
   copy,
+  language = "en",
 }: BottomNavProps) {
   const navBtnClass = (tab: TabId) =>
     `flex flex-col items-center justify-center min-w-[64px] min-h-[56px] focus-visible:outline-2 focus-visible:outline-primary rounded-xl transition-colors ${
@@ -66,25 +68,47 @@ export function BottomNav({
         </button>
 
         <div className="relative -top-5 flex flex-col items-center shrink-0">
+          {isListening && (
+            <>
+              <div className="absolute top-0 w-20 h-20 rounded-full bg-secondary-fixed opacity-75 animate-ping pointer-events-none" />
+              <div className="absolute -top-1 w-22 h-22 rounded-full bg-secondary-fixed-dim opacity-60 animate-pulse pointer-events-none" />
+            </>
+          )}
           <button
             type="button"
             onClick={onSpeakAction}
-            aria-label={copy.navSpeak}
-            aria-current={
-              activeTab === "voice-assistant-active" ? "page" : undefined
-            }
-            className={`flex flex-col items-center justify-center w-20 h-20 rounded-full text-on-secondary shadow-[0_4px_14px_rgba(224,41,40,0.4)] focus-visible:outline-2 focus-visible:outline-primary transition-transform active:scale-95 ${
+            aria-label={
               isListening
-                ? "bg-secondary ring-4 ring-secondary-fixed-dim"
+                ? language === "te"
+                  ? "రికార్డింగ్ ఆపండి"
+                  : language === "hi"
+                  ? "रिकॉर्डिंग रोकें"
+                  : "Stop recording voice"
+                : copy.navSpeak
+            }
+            aria-pressed={isListening}
+            className={`relative flex flex-col items-center justify-center w-20 h-20 rounded-full text-on-secondary shadow-[0_4px_14px_rgba(224,41,40,0.4)] focus-visible:outline-2 focus-visible:outline-primary transition-all active:scale-95 ${
+              isListening
+                ? "bg-secondary ring-4 ring-secondary-fixed-dim animate-pulse"
                 : "bg-secondary-container hover:bg-secondary"
             }`}
           >
             <span className="material-symbols-outlined text-[38px] material-symbols-filled">
-              {isListening ? "graphic_eq" : "mic"}
+              {isListening ? "stop" : "mic"}
             </span>
           </button>
-          <span className="mt-1 text-[18px] leading-[26px] tracking-[0.02em] text-on-surface font-bold whitespace-nowrap">
-            {copy.navSpeak}
+          <span
+            className={`mt-1 text-[18px] leading-[26px] tracking-[0.02em] font-bold whitespace-nowrap transition-colors ${
+              isListening ? "text-secondary font-extrabold" : "text-on-surface"
+            }`}
+          >
+            {isListening
+              ? language === "te"
+                ? "ఆపండి"
+                : language === "hi"
+                ? "रोकें"
+                : "Stop"
+              : copy.navSpeak}
           </span>
         </div>
 

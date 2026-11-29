@@ -689,10 +689,24 @@ export default function App() {
   };
 
   const handleSpeakTabAction = () => {
-    setActiveTab("voice-assistant-active");
-    if (!isListening && preferences.autoListen) {
-      void startListening("normal");
+    const currentMode =
+      bookingStep === "confirm-destination" && pendingDraft
+        ? "confirm"
+        : bookingStep === "select-vehicle" && pendingDraft
+        ? "select"
+        : "normal";
+
+    // If on a different tab, return to home view so live waveform & feedback are visible
+    if (
+      activeTab === "saved-trips" ||
+      activeTab === "senior-profile" ||
+      activeTab === "emergency-assistance"
+    ) {
+      setActiveTab("home");
     }
+
+    // Toggle voice listening: Tap 1 starts recording, Tap 2 finishes and processes
+    handleToggleListening(currentMode);
   };
 
   const handleSelectPlace = (place: SavedPlace) => {
@@ -1124,6 +1138,7 @@ export default function App() {
         onSpeakAction={handleSpeakTabAction}
         isListening={isListening}
         copy={copy}
+        language={language}
       />
     </div>
   );
