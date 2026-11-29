@@ -43,6 +43,7 @@ import { MealConfirmView } from "./components/MealConfirmView";
 import { LiveMealTrackerView } from "./components/LiveMealTrackerView";
 import { MedsRefillView } from "./components/MedsRefillView";
 import { MedsScheduleView } from "./components/MedsScheduleView";
+import { MedsConfirmView } from "./components/MedsConfirmView";
 import { ActiveMealOrder, MealOption } from "./types";
 
 const STORAGE_KEYS = {
@@ -165,6 +166,7 @@ export default function App() {
   const [activeMealOrder, setActiveMealOrder] = useState<ActiveMealOrder | null>(null);
   const [showLiveMealTracker, setShowLiveMealTracker] = useState(false);
   const [showMedsSchedule, setShowMedsSchedule] = useState(false);
+  const [showMedsConfirm, setShowMedsConfirm] = useState(false);
   const [showMedsRefill, setShowMedsRefill] = useState(false);
   const [selectedMedsData, setSelectedMedsData] = useState<{ id: string; name: string; price: number } | null>(null);
 
@@ -443,6 +445,7 @@ export default function App() {
         setPendingDraft(null);
         setShowLiveTracker(false);
         setShowMealSelection(false);
+        setShowMedsConfirm(false);
         setShowMedsRefill(false);
         setShowMedsSchedule(true);
       }
@@ -745,34 +748,82 @@ export default function App() {
         spoken.includes("मधुमेह");
 
       if (isBp) {
-        setSelectedMedsData({ id: "bp", name: "BP Meds (Telmisartan 40mg)", price: 140 });
+        setSelectedMedsData({ id: "bp", name: "Telmisartan 40mg", price: 140 });
         setShowMedsSchedule(false);
+        setShowMedsConfirm(true);
+        setIsProcessingVoice(false);
+        const confirmQuestion =
+          language === "te"
+            ? "అపోలో ఫార్మసీ నుండి ₹140 కు టెల్మిసార్టన్ 40ఎంజీ రీఫిల్ చేయమంటారా? అవును లేదా రద్దు చెప్పండి."
+            : language === "hi"
+            ? "क्या अपोलो फार्मेसी से ₹140 में टेलमिसार्टन 40mg रीफ़िल करूँ? हाँ या रद्द बोलें।"
+            : "Refill Telmisartan 40mg from Apollo Pharmacy for 140 rupees? Say Yes to confirm or Cancel.";
+        setLiveCaption(`“${confirmQuestion}”`);
+        handleToggleSpeech(confirmQuestion, "meds-confirm-question");
+        return;
+      }
+
+      if (isSugar) {
+        setSelectedMedsData({ id: "sugar", name: "Metformin 500mg", price: 110 });
+        setShowMedsSchedule(false);
+        setShowMedsConfirm(true);
+        setIsProcessingVoice(false);
+        const confirmQuestion =
+          language === "te"
+            ? "ఫార్మ్‌ఈజీ నుండి ₹110 కు మెట్‌ఫార్మిన్ 500ఎంజీ రీఫిల్ చేయమంటారా? అవును లేదా రద్దు చెప్పండి."
+            : language === "hi"
+            ? "क्या फार्मईज़ी से ₹110 में मेटफॉर्मिन 500mg रीफ़िल करूँ? हाँ या रद्द बोलें।"
+            : "Refill Metformin 500mg from PharmEasy for 110 rupees? Say Yes to confirm or Cancel.";
+        setLiveCaption(`“${confirmQuestion}”`);
+        handleToggleSpeech(confirmQuestion, "meds-confirm-question");
+        return;
+      }
+    }
+
+    if (showMedsConfirm) {
+      const lower = spoken.toLowerCase();
+      const isYes =
+        /\b(yes|yeah|yep|correct|confirm|order|refill|proceed|haan|ha|avunu|sare|ok|okay)\b/i.test(
+          lower
+        ) ||
+        /(అవును|సరే|సరైనదే|ఓకే|ఆర్డర్|నిర్ధారించండి|ఖరారు|రీఫిల్|హా|हाँ|हां|जी|सही|ठीक|ऑर्डर|कन्फर्म|रीफ़िल)/.test(
+          spoken
+        );
+      const isNo =
+        /\b(no|nope|cancel|wrong|change|nahi|nahin|kaadu|kadu|vaddu)\b/i.test(
+          lower
+        ) ||
+        /(కాదు|వద్దు|రద్దు|తప్పు|మార్చండి|नहीं|नही|ना|मत|गलत|रद्द|बदलो)/.test(
+          spoken
+        );
+
+      if (isYes) {
+        setShowMedsConfirm(false);
         setShowMedsRefill(true);
         setIsProcessingVoice(false);
         const confirmMsg =
           language === "te"
-            ? "టెల్మిసార్టన్ బీపీ మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! డెలివరీ రేపు ఉదయం 11:00 గంటలకు చేరుకుంటుంది."
+            ? `మీ మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! అపోలో ఫార్మసీ ద్వారా ప్యాక్ చేయబడింది, రేపు ఉదయం 11:00 గంటలకు చేరుకుంటుంది. మొత్తం ₹${selectedMedsData?.price || 140}.`
             : language === "hi"
-            ? "टेलमिसार्टन बीपी दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! कल सुबह 11:00 बजे पहुँचेगा।"
-            : "Telmisartan BP meds refill confirmed! Delivery scheduled for tomorrow at 11:00 AM.";
+            ? `आपकी दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! अपोलो फार्मेसी द्वारा जाँची गई है, कल सुबह 11:00 बजे डिलीवरी होगी। कुल ₹${selectedMedsData?.price || 140}।`
+            : `Your medicine refill is confirmed! Verified by Apollo Pharmacy, delivery scheduled for tomorrow at 11:00 AM. Total is ${selectedMedsData?.price || 140} rupees.`;
         setLiveCaption(`“${confirmMsg}”`);
         handleToggleSpeech(confirmMsg, "meds-audio-update");
         return;
       }
 
-      if (isSugar) {
-        setSelectedMedsData({ id: "sugar", name: "Sugar Meds (Metformin 500mg)", price: 110 });
-        setShowMedsSchedule(false);
-        setShowMedsRefill(true);
+      if (isNo) {
+        setShowMedsConfirm(false);
+        setShowMedsSchedule(true);
         setIsProcessingVoice(false);
-        const confirmMsg =
+        const cancelMsg =
           language === "te"
-            ? "మెట్‌ఫార్మిన్ షుగర్ మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! డెలివరీ రేపు మధ్యాహ్నం 2:00 గంటలకు చేరుకుంటుంది."
+            ? "రీఫిల్ ఆర్డర్ రద్దు చేయబడింది. వేరొక మందు ఎంచుకోండి."
             : language === "hi"
-            ? "मेटफॉर्मिन शुगर दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! कल दोपहर 2:00 बजे पहुँचेगा।"
-            : "Metformin sugar meds refill confirmed! Delivery scheduled for tomorrow at 2:00 PM.";
-        setLiveCaption(`“${confirmMsg}”`);
-        handleToggleSpeech(confirmMsg, "meds-audio-update");
+            ? "रीफ़िल रद्द किया गया। कृपया दूसरी दवा चुनें।"
+            : "Refill cancelled. Please choose another medicine.";
+        setLiveCaption(`“${cancelMsg}”`);
+        handleToggleSpeech(cancelMsg, "meds-cancelled");
         return;
       }
     }
@@ -879,8 +930,8 @@ export default function App() {
   };
 
   const handleSpeakTabAction = () => {
-    // If currently viewing meal selection, meds schedule, or meds refill, mic button records voice query
-    if (showMealSelection || showMedsSchedule || showMedsRefill) {
+    // If currently viewing meal selection, meds schedule, confirm, or meds refill, mic button records voice query
+    if (showMealSelection || showMedsSchedule || showMedsConfirm || showMedsRefill) {
       handleToggleListening("normal");
       return;
     }
@@ -1325,12 +1376,53 @@ export default function App() {
         onSelectRefill={(id, name, price) => {
           setSelectedMedsData({ id, name, price });
           setShowMedsSchedule(false);
-          setShowMedsRefill(true);
+          setShowMedsConfirm(true);
         }}
         onToggleListening={() => handleToggleListening("normal")}
         onToggleSpeech={handleToggleSpeech}
         isSpeaking={isSpeaking}
         speakingKey={speakingKey}
+      />
+    );
+  }
+
+  if (showMedsConfirm) {
+    return (
+      <MedsConfirmView
+        language={language}
+        copy={copy}
+        isListening={isListening}
+        onLanguageChange={handleLanguageChange}
+        onBack={() => {
+          stopListeningImmediately();
+          setShowMedsConfirm(false);
+          setShowMedsSchedule(true);
+        }}
+        onConfirmRefill={() => {
+          stopListeningImmediately();
+          setShowMedsConfirm(false);
+          setShowMedsRefill(true);
+          const confirmMsg =
+            language === "te"
+              ? `మీ మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! అపోలో ఫార్మసీ ద్వారా ప్యాక్ చేయబడింది, రేపు ఉదయం 11:00 గంటలకు చేరుకుంటుంది. మొత్తం ₹${selectedMedsData?.price || 140}.`
+              : language === "hi"
+              ? `आपकी दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! अपोलो फार्मेसी द्वारा जाँची गई है, कल सुबह 11:00 बजे डिलीवरी होगी। कुल ₹${selectedMedsData?.price || 140}।`
+              : `Your medicine refill is confirmed! Verified by Apollo Pharmacy, delivery scheduled for tomorrow at 11:00 AM. Total is ${selectedMedsData?.price || 140} rupees.`;
+          setLiveCaption(`“${confirmMsg}”`);
+          handleToggleSpeech(confirmMsg, "meds-audio-update");
+        }}
+        onCancelRefill={() => {
+          stopListeningImmediately();
+          setShowMedsConfirm(false);
+          setShowMedsSchedule(true);
+        }}
+        onToggleListening={() => handleToggleListening("normal")}
+        onToggleSpeech={handleToggleSpeech}
+        isSpeaking={isSpeaking}
+        speakingKey={speakingKey}
+        medicineId={selectedMedsData?.id || "bp"}
+        medicineName={selectedMedsData?.name || "Telmisartan 40mg"}
+        priceInr={selectedMedsData?.price || 140}
       />
     );
   }
