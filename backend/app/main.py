@@ -79,17 +79,22 @@ class VoiceIntentResponse(BaseModel):
 
 class VoiceTurnRequest(BaseModel):
     # accept either transcript or speechText depending on which STT module triggered
-    sessionId: str = Field(min_length=1)
+    sessionId: Optional[str] = Field(default=None)
+    session_id: Optional[str] = Field(default=None)
     transcript: Optional[str] = Field(default=None, max_length=1000)
     speechText: Optional[str] = Field(default=None, max_length=1000)
-    currentLanguage: str = Field(default="en", pattern="^(en|hi|te)$")
+    currentLanguage: Optional[str] = Field(default=None, pattern="^(en|hi|te)$")
+    language: Optional[str] = Field(default=None, pattern="^(en|hi|te)$")
+    active_domain: Optional[str] = Field(default=None)
 
 
 class GuardianShareRequest(BaseModel):
-    sessionId: str = Field(min_length=1)
+    sessionId: Optional[str] = Field(default=None)
+    session_id: Optional[str] = Field(default=None)
     guardian_name: str = Field(min_length=1, max_length=80)
     contact: str = Field(min_length=1, max_length=120)
     consent: bool = True
+    domain: Optional[str] = None
 
 
 class RideOption(BaseModel):
@@ -106,11 +111,13 @@ class RideOption(BaseModel):
 
 class VisualCard(BaseModel):
     # card schema sent to frontend along with speech
-    type: str
-    title: str
-    message: str
-    state: str
+    type: str = "information"
+    card_type: str = "INFORMATION_CARD"
+    title: str = ""
+    message: str = ""
+    state: str = ""
     actions: List[str] = Field(default_factory=list)
+    options: List[Dict[str, Any]] = Field(default_factory=list)
     data: Dict[str, Any] = Field(default_factory=dict)
     accessibility: Dict[str, Any] = Field(default_factory=dict)
 
@@ -118,10 +125,19 @@ class VisualCard(BaseModel):
 class TurnResponse(BaseModel):
     # standard response for audio / text turn
     sessionId: str
-    state: RideState
+    session_id: Optional[str] = None
+    state: Any
+    current_state: Optional[str] = None
     spoken_text: str
     visual_card: VisualCard
     language: str
+    active_domain: str = "RIDES"
+
+    def model_post_init(self, __context: Any) -> None:
+        if not self.session_id:
+            self.session_id = self.sessionId
+        if not self.current_state:
+            self.current_state = str(self.state.value if hasattr(self.state, "value") else self.state)
 
 
 class SessionData(BaseModel):
@@ -129,7 +145,7 @@ class SessionData(BaseModel):
     session_id: str
     user_name: str
     language: str
-    state: RideState = RideState.IDLE
+    state: Any = RideState.IDLE
     pickup: str = "Home"
     destination: Optional[str] = None
     selected_ride: Optional[Dict[str, Any]] = None
@@ -138,6 +154,11 @@ class SessionData(BaseModel):
     last_spoken: str = ""
     created_at: str = ""
     updated_at: str = ""
+    active_domain: str = "RIDES"
+    selected_meal: Optional[Dict[str, Any]] = None
+    meal_order: Optional[Dict[str, Any]] = None
+    selected_med: Optional[Dict[str, Any]] = None
+    med_order: Optional[Dict[str, Any]] = None
 
 
 # Localized audio prompts and text templates
@@ -705,9 +726,70 @@ manager = SessionManager()
 CONFIDENCE_ACT  = 0.70     # act on the intent
 CONFIDENCE_LOW  = 0.40     # below this → "not understood"
 
+SIMULATED_MEALS: List[Dict[str, Any]] = [
+    {
+        "id": "meal-1",
+        "name": "Classic Veg Thali",
+        "name_hi": "क्लासिक वेज थाली",
+        "name_te": "క్లాసిక్ వెజ్ తాలి",
+        "price_inr": 140,
+        "tag": "Mild Spice • Easy to Digest",
+        "eta_minutes": 25,
+        "restaurant": "Annapurna Kitchens",
+        "description": "2 Rotis, Dal, Seasonal Subzi, Steamed Rice, Curd & Papad",
+    },
+    {
+        "id": "meal-2",
+        "name": "Home-Style Curd Rice",
+        "name_hi": "घरेलू दही चावल",
+        "name_te": "ఇంటి పద్ధతి పెరుగు అన్నం",
+        "price_inr": 90,
+        "tag": "Mild & Cooling • Probiotic",
+        "eta_minutes": 20,
+        "restaurant": "South Flavors Pure Veg",
+        "description": "Tempered fresh curd rice with pomegranate & mild ginger",
+    },
+    {
+        "id": "meal-3",
+        "name": "Moong Dal Khichdi",
+        "name_hi": "मूंग दाल खिचड़ी",
+        "name_te": "మూంగ్ దాల్ ఖిచ్డీ",
+        "price_inr": 110,
+        "tag": "Soft Texture • Low Oil",
+        "eta_minutes": 20,
+        "restaurant": "Sattvik Bhojan",
+        "description": "Warm yellow moong dal khichdi with desi ghee tadka",
+    },
+]
+
+SIMULATED_MEDS: List[Dict[str, Any]] = [
+    {
+        "id": "med-bp",
+        "name": "Telmisartan 40mg",
+        "dosage": "30 Tablets (1 Strip)",
+        "condition": "High Blood Pressure / Hypertension",
+        "schedule": "1 Tablet Daily After Breakfast",
+        "price_inr": 140,
+        "pharmacy": "Apollo Pharmacy, Jubilee Hills",
+        "delivery_schedule": "Tomorrow by 11:00 AM",
+        "doctor": "Dr. K. Ramanathan, MD (Cardiology)",
+    },
+    {
+        "id": "med-sugar",
+        "name": "Metformin 500mg",
+        "dosage": "60 Tablets (2 Strips)",
+        "condition": "Type 2 Diabetes / Blood Sugar",
+        "schedule": "1 Tablet Morning & Night After Meals",
+        "price_inr": 110,
+        "pharmacy": "PharmEasy Direct",
+        "delivery_schedule": "Tomorrow by 2:00 PM",
+        "doctor": "Dr. K. Ramanathan, MD (Cardiology)",
+    },
+]
+
 
 class BookingFlow:
-    """Processes one voice turn through the ride-booking state machine.
+    """Processes one voice turn through the multi-domain state machine.
 
     Business logic is kept here, away from the route handlers.
     """
@@ -722,11 +804,11 @@ class BookingFlow:
     # Public step handler
 
     def handle(self, session: SessionData,
-               transcript: str) -> TurnResponse:
-        """Route the conversation based on state + intent."""
+               transcript: str,
+               active_domain: Optional[str] = None) -> TurnResponse:
+        """Route the conversation based on state + intent across 3 domains."""
+        # ---- global intents (work in every state and domain) ----
         intent = self.engine.classify(transcript, session.language)
-
-        # ---- global intents (work in every state) ----
         if intent.type == "cancel" and intent.confidence >= CONFIDENCE_ACT:
             return self._do_cancel(session)
         if intent.type == "help" and intent.confidence >= CONFIDENCE_ACT:
@@ -737,6 +819,36 @@ class BookingFlow:
                 and intent.confidence >= CONFIDENCE_ACT
                 and intent.value):
             return self._do_lang_switch(session, intent.value)
+
+        # 1. Update domain if provided or auto-detect from keyword tokens
+        lower = transcript.lower()
+        if active_domain:
+            norm = active_domain.upper()
+            if norm in ("RIDES", "MEALS", "CARE_MEDS", "CARE"):
+                session.active_domain = "CARE_MEDS" if norm == "CARE" else norm
+        else:
+            words = set(re.findall(r"\w+", lower))
+            meal_words = {"curd", "rice", "thali", "khichdi", "food", "eat", "meal", "dinner", "lunch", "breakfast"}
+            indic_meal = ["దహి", "పెరుగు", "అన్నం", "తాలి", "ఖిచ్డీ", "భోజనం", "दही", "चावल", "थाली", "खिचड़ी", "खाना", "भोजन"]
+
+            med_words = {"bp", "sugar", "medicine", "meds", "refill", "prescription", "doctor", "tablet", "pill", "telmisartan", "metformin"}
+            indic_med = ["మందు", "మందులు", "మాత్రలు", "బీపీ", "షుగర్", "రీఫిల్", "ఫార్మసీ", "దవా", "दवाई", "दवाइयाँ", "गोली", "बीपी", "शुगर", "रिफिल", "पर्चे"]
+
+            ride_words = {"ride", "cab", "taxi", "auto", "car", "hospital", "station", "railway", "temple", "mandir", "home", "pickup", "drop"}
+            indic_ride = ["తీసుకెళ్ళు", "వెళ్ళాలి", "ఎక్కడికి", "క్యాబ్", "ఆటో", "లే చలో", "ले चलो", "जाना है", "गाड़ी"]
+
+            if any(w in words for w in meal_words) or any(k in transcript for k in indic_meal):
+                session.active_domain = "MEALS"
+            elif any(w in words for w in med_words) or any(k in transcript for k in indic_med):
+                session.active_domain = "CARE_MEDS"
+            elif any(w in words for w in ride_words) or any(k in transcript for k in indic_ride):
+                session.active_domain = "RIDES"
+
+        # 2. Domain specific routes
+        if session.active_domain == "MEALS":
+            return self._handle_meals_turn(session, transcript)
+        elif session.active_domain == "CARE_MEDS":
+            return self._handle_meds_turn(session, transcript)
 
         # ---- destination change from any non-idle, non-booked state ----
         if (intent.type == "dest_change"
@@ -1079,31 +1191,231 @@ class BookingFlow:
                            booking,
                            ["Share trip", "Start new booking"])
 
+    def _do_ride_selection(self, session: SessionData, target: str) -> TurnResponse:
+        """Select a ride option by vehicle name or ride_id."""
+        if not session.ride_options:
+            options = self.rides.get_options()
+            session.ride_options = [opt.model_dump() for opt in options]
+
+        target_lower = target.lower()
+        selected = next((r for r in session.ride_options if r["vehicle"].lower() in target_lower or r["ride_id"].lower() == target_lower), session.ride_options[0])
+
+        session.selected_ride = selected
+        session.state = RideState.FINAL_APPROVAL
+        self.sm.save(session)
+        self.sm.record(session, "ride_selected")
+
+        veh_cat = selected.get("vehicle", "Auto")
+        localized_veh = {
+            "Auto": {"en": "Auto", "hi": "ऑटो", "te": "ఆటో"},
+            "Mini": {"en": "Mini", "hi": "मिनी", "te": "మినీ"},
+            "Sedan": {"en": "Sedan", "hi": "सेडान", "te": "సెడాన్"},
+        }.get(veh_cat, {}).get(session.language, veh_cat)
+
+        spoken = say(
+            session.language, "approval",
+            vehicle=localized_veh,
+            pickup=session.pickup,
+            destination=session.destination or "your destination",
+            fare=selected["fare_inr"],
+            eta=selected["eta_minutes"],
+        )
+        return self._reply(session, spoken,
+                           "approval_card", "Confirm your ride",
+                           {"ride": selected,
+                            "pickup": session.pickup,
+                            "destination": session.destination,
+                            "simulated": True},
+                           ["Confirm booking", "Cancel"])
+
+    def _handle_meals_turn(self, session: SessionData, transcript: str) -> TurnResponse:
+        lower = transcript.lower()
+        lang = session.language
+
+        # Global cancel in Meals
+        if any(w in lower or w in transcript for w in ["cancel", "no", "stop", "కాదు", "వద్దు", "రద్దు", "नहीं", "रद्द"]):
+            session.selected_meal = None
+            session.state = "MEAL_SELECT"
+            self.sm.save(session)
+            spoken = {
+                "en": "Meal selection cancelled. Which meal would you like? We have Veg Thali, Curd Rice, or Moong Dal Khichdi.",
+                "te": "భోజనం ఎంపిక రద్దు చేయబడింది. ఏ వంటకం కావాలి? వెజ్ తాలి, పెరుగు అన్నం లేదా ఖిచ్డీ ఉన్నాయి.",
+                "hi": "भोजन चयन रद्द किया गया। कौन सा व्यंजन पसंद करेंगे? हमारे पास वेज थाली, दही चावल या खिचड़ी है।",
+            }.get(lang, "Meal selection cancelled.")
+            return self._reply(session, spoken, "meal_selection", "Meal Options", {"options": SIMULATED_MEALS}, ["Select Thali", "Select Curd Rice", "Select Khichdi"], options=SIMULATED_MEALS)
+
+        # Check confirmation
+        if session.selected_meal and any(w in lower or w in transcript for w in ["yes", "yeah", "confirm", "order", "ok", "okay", "sure", "proceed", "haan", "ha", "avunu", "sare", "అవును", "సరే", "ఆర్డర్", "हाँ", "हां", "सही", "ठीक", "कन्फर्म"]):
+            meal = session.selected_meal
+            order_num = f"meal-{random.randint(100, 999)}"
+            session.meal_order = {
+                "order_id": order_num,
+                "meal": meal,
+                "eta_minutes": meal["eta_minutes"],
+                "total_inr": meal["price_inr"],
+                "restaurant": meal["restaurant"],
+                "status": "In Kitchen",
+                "driver_name": "Suresh M.",
+                "driver_phone": "+91 98000 11122",
+                "simulated": True,
+            }
+            session.state = "CONFIRMED"
+            self.sm.save(session)
+            spoken = {
+                "en": f"Your order for {meal['name']} from {meal['restaurant']} is confirmed! Arriving in {meal['eta_minutes']} minutes. Total is {meal['price_inr']} rupees.",
+                "te": f"మీ {meal['name_te']} ఆర్డర్ ఖరారైంది! {meal['restaurant']} నుండి దాదాపు {meal['eta_minutes']} నిమిషాల్లో వస్తుంది. మొత్తం {meal['price_inr']} రూపాయలు.",
+                "hi": f"आपका {meal['name_hi']} का ऑर्डर स्वीकृत हो गया है! {meal['restaurant']} से लगभग {meal['eta_minutes']} मिनट में पहुँचेगा। कुल {meal['price_inr']} रुपये।",
+            }.get(lang, f"Order confirmed! Arriving in {meal['eta_minutes']} mins.")
+            return self._reply(session, spoken, "booking_result", "Order Confirmed", session.meal_order, ["Share Delivery", "Order another meal"])
+
+        # Dish selection
+        matched_dish = None
+        if "thali" in lower or "తాలి" in transcript or "थाली" in transcript:
+            matched_dish = SIMULATED_MEALS[0]
+        elif "curd" in lower or "rice" in lower or "పెరుగు" in transcript or "అన్నం" in transcript or "दही" in transcript or "चावल" in transcript:
+            matched_dish = SIMULATED_MEALS[1]
+        elif "khichdi" in lower or "moong" in lower or "ఖిచ్డీ" in transcript or "పప్పు" in transcript or "खिचड़ी" in transcript or "मूँग" in transcript:
+            matched_dish = SIMULATED_MEALS[2]
+
+        if matched_dish:
+            session.selected_meal = matched_dish
+            session.state = "MEAL_CONFIRM"
+            self.sm.save(session)
+            dish_name = matched_dish[f"name_{lang}"] if f"name_{lang}" in matched_dish else matched_dish["name"]
+            spoken = {
+                "en": f"I found {matched_dish['name']} from {matched_dish['restaurant']} for {matched_dish['price_inr']} rupees. Would you like to confirm this order?",
+                "te": f"{matched_dish['restaurant']} నుండి {matched_dish['price_inr']} రూపాయలకు {dish_name} ఉంది. ఆర్డర్ ఖరారు చేయమంటారా?",
+                "hi": f"{matched_dish['restaurant']} से {matched_dish['price_inr']} रुपये में {dish_name} है। क्या आप ऑर्डर कन्फर्म करना चाहेंगे?",
+            }.get(lang, f"Confirm {dish_name} for {matched_dish['price_inr']} rupees?")
+            return self._reply(session, spoken, "meal_confirmation", "Confirm Meal Order", matched_dish, ["Yes, Confirm Order", "Cancel"])
+
+        # Default: list options
+        session.state = "MEAL_SELECT"
+        self.sm.save(session)
+        spoken = {
+            "en": "Here are 3 elderly-friendly meal choices: Classic Veg Thali for 140 rupees, Home-Style Curd Rice for 90 rupees, or Moong Dal Khichdi for 110 rupees. Which would you prefer?",
+            "te": "మూడు తేలికపాటి వంటకాలు ఉన్నాయి: వెజ్ తాలి 140 రూపాయలు, పెరుగు అన్నం 90 రూపాయలు, లేదా ఖిచ్డీ 110 రూపాయలు. ఏది ఇష్టం?",
+            "hi": "यहाँ 3 पौष्टिक व्यंजन विकल्प हैं: वेज थाली 140 रुपये, घरेलू दही चावल 90 रुपये, या मूँग दाल खिचड़ी 110 रुपये। कौन सा पसंद करेंगे?",
+        }.get(lang, "Please choose a meal option.")
+        return self._reply(session, spoken, "meal_selection", "Meal Selection", {"options": SIMULATED_MEALS}, ["Veg Thali", "Curd Rice", "Khichdi"], options=SIMULATED_MEALS)
+
+    def _handle_meds_turn(self, session: SessionData, transcript: str) -> TurnResponse:
+        lower = transcript.lower()
+        lang = session.language
+
+        # Global cancel in Meds
+        if any(w in lower or w in transcript for w in ["cancel", "no", "stop", "కాదు", "వద్దు", "రద్దు", "नहीं", "रद्द"]):
+            session.selected_med = None
+            session.state = "MED_SELECT"
+            self.sm.save(session)
+            spoken = {
+                "en": "Refill cancelled. Which prescription would you like to refill? We have Telmisartan for BP and Metformin for Sugar.",
+                "te": "రీఫిల్ రద్దు చేయబడింది. ఏ మందులు రీఫిల్ చేయాలి? బీపీ కోసం టెల్మిసార్టన్ మరియు షుగర్ కోసం మెట్‌ఫార్మిన్ ఉన్నాయి.",
+                "hi": "रीफ़िल रद्द किया गया। कौन सी दवा रीफ़िल करना चाहेंगे? बीपी के लिए टेलमिसार्टन और शुगर के लिए मेटफॉर्मिन उपलब्ध हैं।",
+            }.get(lang, "Refill cancelled.")
+            return self._reply(session, spoken, "med_refill", "Prescription Records", {"options": SIMULATED_MEDS}, ["Refill Telmisartan 40mg", "Refill Metformin 500mg"], options=SIMULATED_MEDS)
+
+        # Check confirmation
+        if session.selected_med and any(w in lower or w in transcript for w in ["yes", "yeah", "confirm", "refill", "order", "ok", "okay", "sure", "proceed", "haan", "ha", "avunu", "sare", "అవును", "సరే", "రీఫిల్", "నిర్ధారించండి", "हाँ", "हां", "सही", "ठीक", "कन्फर्म", "रीफ़िल"]):
+            med = session.selected_med
+            order_num = f"rx-{random.randint(1000, 9999)}"
+            session.med_order = {
+                "order_id": order_num,
+                "medicine": med,
+                "pharmacy": med["pharmacy"],
+                "total_inr": med["price_inr"],
+                "delivery_schedule": med["delivery_schedule"],
+                "status": "Out for Dispatch",
+                "partner_name": "Rajesh V.",
+                "partner_phone": "+91 98765 43210",
+                "simulated": True,
+            }
+            session.state = "CONFIRMED"
+            self.sm.save(session)
+            spoken = {
+                "en": f"Prescription refill for {med['name']} is confirmed! Verified by {med['pharmacy']}, arriving {med['delivery_schedule']}. Total is {med['price_inr']} rupees.",
+                "te": f"{med['name']} మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! {med['pharmacy']} ద్వారా ధృవీకరించబడింది, {med['delivery_schedule']} చేరుకుంటుంది. మొత్తం ₹{med['price_inr']}.",
+                "hi": f"{med['name']} दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! {med['pharmacy']} द्वारा सत्यापित, {med['delivery_schedule']} पहुँचेगा। कुल ₹{med['price_inr']}।",
+            }.get(lang, f"Prescription refill confirmed for {med['name']}.")
+            return self._reply(session, spoken, "booking_result", "Refill Confirmed", session.med_order, ["Share with Guardian", "Track Order"])
+
+        # Medicine selection
+        matched_med = None
+        if "bp" in lower or "blood" in lower or "pressure" in lower or "telmisartan" in lower or "బీపీ" in transcript or "రక్తపోటు" in transcript or "बीपी" in transcript:
+            matched_med = SIMULATED_MEDS[0]
+        elif "sugar" in lower or "metformin" in lower or "diabetes" in lower or "షుగర్" in transcript or "డయాబెటిస్" in transcript or "शुगर" in transcript or "मधुमेह" in transcript:
+            matched_med = SIMULATED_MEDS[1]
+
+        if matched_med:
+            session.selected_med = matched_med
+            session.state = "MED_CONFIRM"
+            self.sm.save(session)
+            spoken = {
+                "en": f"Refill {matched_med['name']} from {matched_med['pharmacy']} for {matched_med['price_inr']} rupees? Say Yes to confirm or Cancel.",
+                "te": f"{matched_med['pharmacy']} నుండి ₹{matched_med['price_inr']} కు {matched_med['name']} రీఫిల్ చేయమంటారా? అవును లేదా రద్దు చెప్పండి.",
+                "hi": f"क्या {matched_med['pharmacy']} से ₹{matched_med['price_inr']} में {matched_med['name']} रीफ़िल करूँ? हाँ या रद्द बोलें।",
+            }.get(lang, f"Refill {matched_med['name']} for {matched_med['price_inr']} rupees?")
+            return self._reply(session, spoken, "med_confirmation", "Prescription Safety Check", matched_med, ["Yes, Confirm Refill", "Cancel"])
+
+        # Default: list prescription records
+        session.state = "MED_SELECT"
+        self.sm.save(session)
+        spoken = {
+            "en": "Here are Dadaji's active prescriptions on file: Telmisartan 40mg for Blood Pressure at 140 rupees, and Metformin 500mg for Sugar at 110 rupees. Which would you like to refill?",
+            "te": "తాతయ్య గారి యాక్టివ్ ప్రిస్క్రిప్షన్లు ఉన్నాయి: రక్తపోటు కోసం టెల్మిసార్టన్ 140 రూపాయలు, మరియు షుగర్ కోసం మెట్‌ఫార్మిన్ 110 రూపాయలు. ఏది రీఫిల్ చేయాలి?",
+            "hi": "दादाजी की डॉक्टर पर्ची के अनुसार दो दवाइयाँ उपलब्ध हैं: बीपी के लिए टेलमिसार्टन 140 रुपये, और शुगर के लिए मेटफॉर्मिन 110 रुपये। कौन सी दवा रीफ़िल करना चाहेंगे?",
+        }.get(lang, "Please choose a prescription record.")
+        return self._reply(session, spoken, "med_refill", "Active Prescriptions", {"options": SIMULATED_MEDS}, ["Refill Telmisartan 40mg", "Refill Metformin 500mg"], options=SIMULATED_MEDS)
+
     def _reply(self, session: SessionData, spoken: str,
                card_type: str, title: str,
                data: Dict[str, Any] | None = None,
-               actions: List[str] | None = None) -> TurnResponse:
+               actions: List[str] | None = None,
+               options: List[Dict[str, Any]] | None = None) -> TurnResponse:
         """Build a TurnResponse and remember the spoken text for repeat."""
         session.last_spoken = spoken
+        state_str = str(session.state.value if hasattr(session.state, 'value') else session.state)
+
+        stitch_card_type = {
+            "ride_comparison": "RIDE_COMPARISON",
+            "ride_options": "RIDE_COMPARISON",
+            "approval_card": "RIDE_CONFIRMATION",
+            "final_approval": "RIDE_CONFIRMATION",
+            "booking_result": "CONFIRMED_CARD",
+            "meal_selection": "MEAL_SELECTION",
+            "meal_confirmation": "MEAL_CONFIRMATION",
+            "med_refill": "MED_REFILL",
+            "med_confirmation": "MED_CONFIRMATION",
+            "confirmation": "RIDE_CONFIRMATION" if session.active_domain == "RIDES" else ("MEAL_CONFIRMATION" if session.active_domain == "MEALS" else "MED_CONFIRMATION"),
+            "input": "CLARIFICATION_CARD",
+            "error": "ERROR_CARD",
+            "notice": "INFORMATION_CARD",
+        }.get(card_type, "INFORMATION_CARD")
+
         card = VisualCard(
             type=card_type,
+            card_type=stitch_card_type,
             title=title,
             message=spoken,
-            state=session.state.value,
+            state=state_str,
             actions=actions or [],
+            options=options or [],
             data=data or {},
             accessibility={
-                "role": "alert" if card_type == "notice" else "status",
+                "role": "alert" if card_type in ("notice", "error") else "status",
                 "aria_live": "assertive" if card_type in ("notice", "error")
                              else "polite",
             },
         )
         return TurnResponse(
             sessionId=session.session_id,
-            state=session.state,
+            session_id=session.session_id,
+            state=state_str,
+            current_state=state_str,
             spoken_text=spoken,
             visual_card=card,
             language=session.language,
+            active_domain=session.active_domain,
         )
 
 
@@ -1152,17 +1464,242 @@ def start_session(request: SessionStartRequest) -> Dict[str, Any]:
     }
 
 
+class DirectSelectRequest(BaseModel):
+    sessionId: Optional[str] = None
+    session_id: Optional[str] = None
+    ride_id: Optional[str] = None
+    vehicle_type: Optional[str] = None
+    vehicleType: Optional[str] = None
+    meal_id: Optional[str] = None
+    mealId: Optional[str] = None
+    med_id: Optional[str] = None
+    medId: Optional[str] = None
+    language: Optional[str] = None
+    currentLanguage: Optional[str] = None
+
+
+class ActionRequest(BaseModel):
+    sessionId: Optional[str] = None
+    session_id: Optional[str] = None
+    language: Optional[str] = None
+    currentLanguage: Optional[str] = None
+
+
 @app.post("/api/voice-turn", response_model=TurnResponse)
 def voice_turn(request: VoiceTurnRequest) -> TurnResponse:
     """Accept a voice transcript and advance the conversation."""
-    session = manager.get(request.sessionId)
+    sid = request.sessionId or request.session_id
+    lang = request.currentLanguage or request.language or "en"
+    if sid:
+        session = manager.get(sid)
+    else:
+        session = manager.create(SessionStartRequest(language=lang))
+
     transcript = (request.transcript or request.speechText or "").strip()
     if not transcript:
         raise HTTPException(status_code=422,
                             detail="Transcript is required")
 
-    session.language = request.currentLanguage
-    return flow.handle(session, transcript)
+    session.language = lang
+    active_dom = request.active_domain or session.active_domain
+    return flow.handle(session, transcript, active_dom)
+
+
+@app.post("/api/rides/select", response_model=TurnResponse)
+def select_ride(request: DirectSelectRequest) -> TurnResponse:
+    """Explicitly select a vehicle option and move to confirmation."""
+    sid = request.sessionId or request.session_id
+    lang = request.currentLanguage or request.language or "en"
+    if sid:
+        session = manager.get(sid)
+    else:
+        session = manager.create(SessionStartRequest(language=lang))
+
+    session.active_domain = "RIDES"
+    session.language = lang
+    veh = request.vehicle_type or request.vehicleType or request.ride_id or "Auto"
+    return flow._do_ride_selection(session, veh)
+
+
+@app.post("/api/meals/select", response_model=TurnResponse)
+def select_meal(request: DirectSelectRequest) -> TurnResponse:
+    """Explicitly select a senior comfort meal option."""
+    sid = request.sessionId or request.session_id
+    lang = request.currentLanguage or request.language or "en"
+    if sid:
+        session = manager.get(sid)
+    else:
+        session = manager.create(SessionStartRequest(language=lang))
+
+    session.active_domain = "MEALS"
+    session.language = lang
+    target_id = request.meal_id or request.mealId or "thali"
+    meal = next((m for m in SIMULATED_MEALS if m["id"] == target_id), SIMULATED_MEALS[0])
+    session.selected_meal = meal
+    session.state = "CONFIRMING_MEAL"
+    manager.save(session)
+
+    meal_name = meal.get(f"name_{session.language}", meal["name"])
+    rest = meal.get(f"restaurant_{session.language}", meal["restaurant"])
+    spoken = {
+        "en": f"You chose {meal_name} from {rest} for {meal['price_inr']} rupees. Arrives in {meal['eta_minutes']} minutes. Shall I confirm this order? Please say Yes or No.",
+        "te": f"మీరు {rest} నుండి {meal_name} ఎంచుకున్నారు. మొత్తం ధర {meal['price_inr']} రూపాయలు, దాదాపు {meal['eta_minutes']} నిమిషాల్లో వస్తుంది. ఆర్డర్ ఖరారు చేయమంటారా? అవును లేదా కాదు చెప్పండి.",
+        "hi": f"आपने {rest} से {meal_name} चुना है। कुल {meal['price_inr']} रुपये, लगभग {meal['eta_minutes']} मिनट में पहुँचेगा। क्या आप ऑर्डर कन्फर्म करना चाहेंगे? हाँ या नहीं बोलें।",
+    }.get(session.language, f"Selected {meal['name']} for ₹{meal['price_inr']}. Confirm order?")
+
+    return flow._reply(
+        session, spoken, "meal_confirmation", "Confirm Your Meal",
+        {"meal": meal, "total_inr": meal["price_inr"], "simulated": True},
+        ["Yes, Confirm Order", "Choose Another Meal"],
+        options=[meal]
+    )
+
+
+@app.post("/api/meds/select", response_model=TurnResponse)
+def select_med(request: DirectSelectRequest) -> TurnResponse:
+    """Explicitly select a medicine refill option."""
+    sid = request.sessionId or request.session_id
+    lang = request.currentLanguage or request.language or "en"
+    if sid:
+        session = manager.get(sid)
+    else:
+        session = manager.create(SessionStartRequest(language=lang))
+
+    session.active_domain = "CARE_MEDS"
+    session.language = lang
+    target_id = request.med_id or request.medId or "bp"
+    med = next((m for m in SIMULATED_MEDS if m["id"] == target_id), SIMULATED_MEDS[0])
+    session.selected_med = med
+    session.state = "CONFIRMING_MED"
+    manager.save(session)
+
+    med_name = med.get(f"name_{session.language}", med["name"])
+    pharm = med.get(f"pharmacy_{session.language}", med["pharmacy"])
+    spoken = {
+        "en": f"Refill prescription for {med_name} from {pharm} for {med['price_inr']} rupees? Delivery scheduled for tomorrow at 11:00 AM. Say Yes to confirm or Cancel.",
+        "te": f"{pharm} నుండి ₹{med['price_inr']} కు {med_name} రీఫిల్ చేయమంటారా? రేపు ఉదయం 11:00 గంటలకు చేరుకుంటుంది. అవును లేదా రద్దు చెప్పండి.",
+        "hi": f"क्या {pharm} से ₹{med['price_inr']} में {med_name} रीफ़िल करूँ? कल सुबह 11:00 बजे डिलीवरी होगी। हाँ या रद्द बोलें।",
+    }.get(session.language, f"Refill {med['name']} for ₹{med['price_inr']}? Say Yes or Cancel.")
+
+    return flow._reply(
+        session, spoken, "med_confirmation", "Confirm Medicine Refill",
+        {"medicine": med, "price_inr": med["price_inr"], "simulated": True},
+        ["Yes, Confirm Refill", "Cancel"],
+        options=[med]
+    )
+
+
+@app.post("/api/confirm", response_model=TurnResponse)
+def confirm_action(request: ActionRequest) -> TurnResponse:
+    """Explicitly confirm current pending domain action (Ride, Meal, or Meds)."""
+    sid = request.sessionId or request.session_id
+    lang = request.currentLanguage or request.language or "en"
+    if sid:
+        session = manager.get(sid)
+    else:
+        session = manager.create(SessionStartRequest(language=lang))
+
+    session.language = lang
+
+    # 1. Meals domain confirmation
+    if session.active_domain == "MEALS" or session.selected_meal:
+        meal = session.selected_meal or SIMULATED_MEALS[0]
+        order_num = f"meal-{random.randint(100, 999)}"
+        session.meal_order = {
+            "order_id": order_num,
+            "orderNumber": "284",
+            "meal": meal,
+            "eta_minutes": meal["eta_minutes"],
+            "total_inr": meal["price_inr"],
+            "restaurant": meal["restaurant"],
+            "status": "In Kitchen",
+            "driver_name": "Suresh M.",
+            "driver_phone": "+91 98000 11122",
+            "simulated": True,
+        }
+        session.state = "CONFIRMED"
+        manager.save(session)
+        meal_name = meal.get(f"name_{session.language}", meal["name"])
+        rest = meal.get(f"restaurant_{session.language}", meal["restaurant"])
+        spoken = {
+            "en": f"Your order for {meal_name} from {rest} is confirmed! Driver Suresh M. will deliver in {meal['eta_minutes']} minutes. Total is {meal['price_inr']} rupees.",
+            "te": f"మీ {meal_name} ఆర్డర్ ఖరారైంది! డ్రైవర్ సురేష్ దాదాపు {meal['eta_minutes']} నిమిషాల్లో మీ ఇంటికి చేరుస్తారు. మొత్తం {meal['price_inr']} రూపాయలు.",
+            "hi": f"आपका {meal_name} का ऑर्डर स्वीकृत हो गया है! डिलीवरी पार्टनर सुरेश लगभग {meal['eta_minutes']} मिनट में पहुँचेंगे। कुल {meal['price_inr']} रुपये।",
+        }.get(session.language, f"Order confirmed! Delivery in {meal['eta_minutes']} mins.")
+        return flow._reply(session, spoken, "booking_result", "Order Confirmed", session.meal_order, ["Share Delivery", "Home"])
+
+    # 2. Care & Meds confirmation
+    if session.active_domain == "CARE_MEDS" or session.selected_med:
+        med = session.selected_med or SIMULATED_MEDS[0]
+        order_num = f"rx-{random.randint(100, 999)}"
+        session.med_order = {
+            "order_id": order_num,
+            "medicine": med,
+            "price_inr": med["price_inr"],
+            "pharmacy": med["pharmacy"],
+            "status": "Out for Dispatch",
+            "partner_name": "Rajesh V.",
+            "partner_phone": "+91 98490 22334",
+            "delivery_time": "Tomorrow, 11:00 AM",
+            "simulated": True,
+        }
+        session.state = "DISPATCHED"
+        manager.save(session)
+        med_name = med.get(f"name_{session.language}", med["name"])
+        pharm = med.get(f"pharmacy_{session.language}", med["pharmacy"])
+        spoken = {
+            "en": f"Your prescription refill for {med_name} from {pharm} is confirmed! Out for dispatch with partner Rajesh V. Total is {med['price_inr']} rupees.",
+            "te": f"మీ {med_name} రీఫిల్ ఆర్డర్ ఖరారైంది! అపోలో ఫార్మసీ ద్వారా ప్యాక్ చేయబడింది, రేపు ఉదయం 11:00 గంటలకు చేరుకుంటుంది. మొత్తం ₹{med['price_inr']}.",
+            "hi": f"आपकी {med_name} की दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! कल सुबह 11:00 बजे डिलीवरी होगी। कुल ₹{med['price_inr']}।",
+        }.get(session.language, f"Refill confirmed! Total is ₹{med['price_inr']}.")
+        return flow._reply(session, spoken, "booking_result", "Prescription Confirmed", session.med_order, ["Share Dispatch", "Home"])
+
+    # 3. Default: Rides confirmation
+    session.active_domain = "RIDES"
+    if not session.selected_ride:
+        options = session.ride_options or [opt.model_dump() for opt in aggregator.get_options()]
+        session.selected_ride = options[0]
+
+    return flow._handle_approval_turn(session, "confirm")
+
+
+@app.post("/api/cancel", response_model=TurnResponse)
+def cancel_action(request: ActionRequest) -> TurnResponse:
+    """Explicitly cancel current pending action and return to browse state."""
+    sid = request.sessionId or request.session_id
+    lang = request.currentLanguage or request.language or "en"
+    if sid:
+        session = manager.get(sid)
+    else:
+        session = manager.create(SessionStartRequest(language=lang))
+
+    session.language = lang
+
+    if session.active_domain == "MEALS":
+        session.selected_meal = None
+        session.state = "MEAL_SELECT"
+        manager.save(session)
+        spoken = {
+            "en": "Dish selection cancelled. We have Veg Thali, Curd Rice, or Moong Dal Khichdi. Which would you prefer?",
+            "te": "వంటకం ఎంపిక రద్దు చేయబడింది. వెజ్ తాలి, పెరుగు అన్నం లేదా ఖిచ్డీ ఉన్నాయి. మీకు ఏది కావాలి?",
+            "hi": "व्यंजन चयन रद्द किया गया। वेज थाली, दही चावल या खिचड़ी उपलब्ध हैं। कौन सा पसंद करेंगे?",
+        }.get(session.language, "Meal cancelled. Choose another meal.")
+        return flow._reply(session, spoken, "meal_selection", "Meal Options", {"options": SIMULATED_MEALS}, ["Select Thali", "Select Curd Rice", "Select Khichdi"], options=SIMULATED_MEALS)
+
+    if session.active_domain == "CARE_MEDS":
+        session.selected_med = None
+        session.state = "MED_SELECT"
+        manager.save(session)
+        spoken = {
+            "en": "Prescription refill cancelled. We have Telmisartan 40mg or Metformin 500mg. Which would you like to refill?",
+            "te": "రీఫిల్ రద్దు చేయబడింది. టెల్మిసార్టన్ 40ఎంజీ లేదా మెట్‌ఫార్మిన్ 500ఎంజీ ఉన్నాయి. ఏ మందు రీఫిల్ చేయాలి?",
+            "hi": "रीफ़िल रद्द किया गया। टेलमिसार्टन 40mg या मेटफॉर्मिन 500mg उपलब्ध हैं। कौन सी दवा रीफ़िल करनी है?",
+        }.get(session.language, "Refill cancelled. Choose another medicine.")
+        return flow._reply(session, spoken, "med_refill", "Active Prescriptions", {"options": SIMULATED_MEDS}, ["Refill Telmisartan", "Refill Metformin"], options=SIMULATED_MEDS)
+
+    # Rides cancel
+    session.active_domain = "RIDES"
+    return flow._do_cancel(session)
 
 
 @app.get("/api/session/{session_id}")

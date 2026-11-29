@@ -159,6 +159,7 @@ export default function App() {
   const [bookingStep, setBookingStep] = useState<BookingStep>(
     "confirm-destination"
   );
+  const [activeDomain, setActiveDomain] = useState<"RIDES" | "MEALS" | "CARE_MEDS">("RIDES");
   const [activeRide, setActiveRide] = useState<ActiveRide | null>(null);
   const [showLiveTracker, setShowLiveTracker] = useState(false);
   const [showMealSelection, setShowMealSelection] = useState(false);
@@ -301,6 +302,58 @@ export default function App() {
     }
   };
 
+  const handleDomainChange = (domain: "RIDES" | "MEALS" | "CARE_MEDS") => {
+    setActiveDomain(domain);
+    stopSpeaking();
+    if (domain === "RIDES") {
+      setShowMealSelection(false);
+      setShowLiveMealTracker(false);
+      setShowMedsSchedule(false);
+      setShowMedsConfirm(false);
+      setShowMedsRefill(false);
+      setActiveTab("travel-home");
+      const rideIntro =
+        language === "te"
+          ? "రైడ్స్ సర్వీస్. ఎక్కడికి వెళ్ళాలో చెప్పండి లేదా క్రింది గమ్యస్థానాన్ని ఎంచుకోండి."
+          : language === "hi"
+          ? "सवारी सेवा। बताएँ कहाँ जाना है या नीचे दिए गए गंतव्य को चुनें।"
+          : "Rides service. Speak your destination or choose a place below.";
+      setLiveCaption(`“${rideIntro}”`);
+      handleToggleSpeech(rideIntro, "domain-rides-intro");
+    } else if (domain === "MEALS") {
+      setPendingDraft(null);
+      setShowLiveTracker(false);
+      setShowMedsSchedule(false);
+      setShowMedsConfirm(false);
+      setShowMedsRefill(false);
+      setShowMealSelection(true);
+      const mealsIntro =
+        language === "te"
+          ? "తాతయ్య కోసం మృదువైన మరియు తేలికైన భోజనం. వెజ్ తాలి, పెరుగు అన్నం లేదా ఖిచ్డీ ఎంచుకోండి."
+          : language === "hi"
+          ? "दादाजी के लिए हल्का और नरम भोजन मेनू। वेज थाली, दही चावल या खिचड़ी चुनें।"
+          : "Senior comfort meals. Choose Classic Veg Thali, Curd Rice, or Moong Dal Khichdi.";
+      setLiveCaption(`“${mealsIntro}”`);
+      handleToggleSpeech(mealsIntro, "domain-meals-intro");
+    } else if (domain === "CARE_MEDS") {
+      setPendingDraft(null);
+      setShowLiveTracker(false);
+      setShowMealSelection(false);
+      setShowLiveMealTracker(false);
+      setShowMedsConfirm(false);
+      setShowMedsRefill(false);
+      setShowMedsSchedule(true);
+      const medsIntro =
+        language === "te"
+          ? "మందుల రీఫిల్ షెడ్యూల్. అపోలో ఫార్మసీ ద్వారా టెల్మిసార్టన్ లేదా మెట్‌ఫార్మిన్ రీఫిల్ చేయండి."
+          : language === "hi"
+          ? "दवाइयों का रीफ़िल शिड्यूल। अपोलो फार्मेसी से टेलमिसार्टन या मेटफॉर्मिन रीफ़िल करें।"
+          : "Medicine refill schedule. Refill Telmisartan 40mg or Metformin 500mg from Apollo Pharmacy.";
+      setLiveCaption(`“${medsIntro}”`);
+      handleToggleSpeech(medsIntro, "domain-meds-intro");
+    }
+  };
+
   const handleLanguageChange = (nextLang: LanguageCode) => {
     stopSpeaking();
     setLanguage(nextLang);
@@ -325,6 +378,31 @@ export default function App() {
 
     // Immediately speak out the complete trip / vehicle details in the switched language
     speakLanguageCabDetails(nextLang, updatedDraft, bookingStep, activeRide);
+
+    // Announce meal or medicine details if in those domains
+    if (showMealSelection) {
+      if (selectedMeal) {
+        const mealName = nextLang === "te" ? selectedMeal.nameTe : nextLang === "hi" ? selectedMeal.nameHi : selectedMeal.nameEn;
+        const rest = nextLang === "te" ? selectedMeal.restaurantTe : nextLang === "hi" ? selectedMeal.restaurantHi : selectedMeal.restaurantEn;
+        const mealSpeech = nextLang === "te"
+          ? `${rest} నుండి ${mealName}. మొత్తం ₹${selectedMeal.priceInr}, ${selectedMeal.deliveryMins} నిమిషాల్లో వస్తుంది. ఆర్డర్ ఖరారు చేయమంటారా?`
+          : nextLang === "hi"
+          ? `${rest} से ${mealName}। कुल ₹${selectedMeal.priceInr}, लगभग ${selectedMeal.deliveryMins} मिनट में पहुँचेगा। क्या ऑर्डर कन्फर्म करें?`
+          : `${mealName} from ${rest}. Total is ${selectedMeal.priceInr} rupees, arrives in ${selectedMeal.deliveryMins} minutes. Shall I confirm?`;
+        setLiveCaption(`“${mealSpeech}”`);
+        toggleSpeech(mealSpeech, nextLang, preferences.speakerVolume, preferences.voiceSpeed, "meal-announce");
+      }
+    } else if (showMedsSchedule || showMedsConfirm) {
+      const medName = selectedMedsData?.name || "Telmisartan 40mg";
+      const price = selectedMedsData?.price || 140;
+      const medSpeech = nextLang === "te"
+        ? `అపోలో ఫార్మసీ నుండి ${medName} రీఫిల్. మొత్తం ₹${price}, రేపు ఉదయం 11:00 AM కి వస్తుంది.`
+        : nextLang === "hi"
+        ? `अपोलो फार्मेसी से ${medName} का रीफ़िल। कुल ₹${price}, कल सुबह 11:00 AM डिलीवरी।`
+        : `Prescription refill for ${medName} from Apollo Pharmacy. Total is ${price} rupees, delivery tomorrow at 11:00 AM.`;
+      setLiveCaption(`“${medSpeech}”`);
+      toggleSpeech(medSpeech, nextLang, preferences.speakerVolume, preferences.voiceSpeed, "meds-announce");
+    }
   };
 
   const buildDraftFromVoice = (
@@ -426,6 +504,7 @@ export default function App() {
       handleToggleSpeech(intentData.spokenReply, "assistant-reply");
 
       if (intentData.intent === "book_ride" && intentData.destinationName) {
+        setActiveDomain("RIDES");
         setShowMealSelection(false);
         setPendingDraft(buildDraftFromVoice(cleaned, intentData));
         setBookingStep("confirm-destination");
@@ -438,16 +517,37 @@ export default function App() {
         setShowMealSelection(false);
         setActiveTab("emergency-assistance");
       } else if (intentData.intent === "order_meal") {
+        setActiveDomain("MEALS");
         setPendingDraft(null);
         setShowLiveTracker(false);
         setShowMealSelection(true);
+        const lowerCleaned = cleaned.toLowerCase();
+        if (lowerCleaned.includes("thali") || cleaned.includes("తాలి") || cleaned.includes("थाली")) {
+          setSelectedMeal(MEAL_OPTIONS[0]);
+        } else if (lowerCleaned.includes("curd") || lowerCleaned.includes("rice") || cleaned.includes("పెరుగు") || cleaned.includes("దహి") || cleaned.includes("दही")) {
+          setSelectedMeal(MEAL_OPTIONS[1]);
+        } else if (lowerCleaned.includes("khichdi") || cleaned.includes("ఖిచ్డీ") || cleaned.includes("खिचड़ी")) {
+          setSelectedMeal(MEAL_OPTIONS[2]);
+        }
       } else if (intentData.intent === "medicine_refill") {
+        setActiveDomain("CARE_MEDS");
         setPendingDraft(null);
         setShowLiveTracker(false);
         setShowMealSelection(false);
-        setShowMedsConfirm(false);
-        setShowMedsRefill(false);
-        setShowMedsSchedule(true);
+        const lowerCleaned = cleaned.toLowerCase();
+        if (lowerCleaned.includes("bp") || lowerCleaned.includes("telmisartan") || cleaned.includes("బీపీ") || cleaned.includes("రక్తపోటు") || cleaned.includes("बीपी")) {
+          setSelectedMedsData({ id: "bp", name: "Telmisartan 40mg", price: 140 });
+          setShowMedsSchedule(false);
+          setShowMedsConfirm(true);
+        } else if (lowerCleaned.includes("sugar") || lowerCleaned.includes("metformin") || lowerCleaned.includes("diabetes") || cleaned.includes("షుగర్") || cleaned.includes("शुगर")) {
+          setSelectedMedsData({ id: "sugar", name: "Metformin 500mg", price: 110 });
+          setShowMedsSchedule(false);
+          setShowMedsConfirm(true);
+        } else {
+          setShowMedsConfirm(false);
+          setShowMedsRefill(false);
+          setShowMedsSchedule(true);
+        }
       }
     } catch (err) {
       const message =
@@ -930,33 +1030,18 @@ export default function App() {
   };
 
   const handleSpeakTabAction = () => {
-    // If currently viewing meal selection, meds schedule, confirm, or meds refill, mic button records voice query
-    if (showMealSelection || showMedsSchedule || showMedsConfirm || showMedsRefill) {
-      handleToggleListening("normal");
-      return;
+    // If speaking, cancel assistant voice so user can speak immediately
+    if (isSpeaking) {
+      stopSpeaking();
     }
 
-    const currentMode =
-      bookingStep === "confirm-destination" && pendingDraft
-        ? "confirm"
-        : bookingStep === "select-vehicle" && pendingDraft
-        ? "select"
-        : "normal";
-
-    // If on a different tab, return to home view so live waveform & feedback are visible
-    if (
-      activeTab === "saved-trips" ||
-      activeTab === "senior-profile" ||
-      activeTab === "emergency-assistance" ||
-      activeTab === "voice-assistant-active"
-    ) {
-      setActiveTab("travel-home");
+    // Determine current contextual listening mode:
+    let currentMode: "normal" | "confirm" | "select" = "normal";
+    if (pendingDraft && bookingStep === "confirm-destination") {
+      currentMode = "confirm";
+    } else if (pendingDraft && bookingStep === "select-vehicle") {
+      currentMode = "select";
     }
-
-    // Scroll smoothly to top so waveform and spoken captions are immediately in focus
-    try {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch {}
 
     // Toggle voice listening: Tap 1 starts recording, Tap 2 finishes and processes
     handleToggleListening(currentMode);
@@ -1153,299 +1238,426 @@ export default function App() {
 
   if (pendingDraft && bookingStep === "confirm-destination") {
     return (
-      <RideConfirmView
-        draft={pendingDraft}
-        language={language}
-        copy={copy}
-        isListeningConfirm={isListening}
-        onLanguageChange={handleLanguageChange}
-        onNavigateProfile={(tab) => {
-          setPendingDraft(null);
-          setActiveTab(tab);
-        }}
-        onBack={() => {
-          stopListeningImmediately();
-          setPendingDraft(null);
-        }}
-        onReplaySpeech={(text) => handleToggleSpeech(text, "confirm-details")}
-        onConfirmRide={handleProceedToVehicleSelect}
-        onReSpeak={handleReSpeakFromConfirm}
-        onToggleVoiceConfirm={() => handleToggleListening("confirm")}
-        onToggleSpeech={handleToggleSpeech}
-        isSpeaking={isSpeaking}
-        speakingKey={speakingKey}
-      />
+      <div className="relative min-h-screen">
+        <RideConfirmView
+          draft={pendingDraft}
+          language={language}
+          copy={copy}
+          isListeningConfirm={isListening}
+          onLanguageChange={handleLanguageChange}
+          onNavigateProfile={(tab) => {
+            setPendingDraft(null);
+            setActiveTab(tab);
+          }}
+          onBack={() => {
+            stopListeningImmediately();
+            setPendingDraft(null);
+          }}
+          onReplaySpeech={(text) => handleToggleSpeech(text, "confirm-details")}
+          onConfirmRide={handleProceedToVehicleSelect}
+          onReSpeak={handleReSpeakFromConfirm}
+          onToggleVoiceConfirm={() => handleToggleListening("confirm")}
+          onToggleSpeech={handleToggleSpeech}
+          isSpeaking={isSpeaking}
+          speakingKey={speakingKey}
+        />
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            stopListeningImmediately();
+            setPendingDraft(null);
+            setActiveTab(tab);
+          }}
+          onSpeakAction={handleSpeakTabAction}
+          isListening={isListening}
+          copy={copy}
+          language={language}
+        />
+      </div>
     );
   }
 
   if (pendingDraft && bookingStep === "select-vehicle") {
     return (
-      <RideSelectView
-        draft={pendingDraft}
-        language={language}
-        copy={copy}
-        isListeningSelect={isListening}
-        onLanguageChange={handleLanguageChange}
-        onNavigateProfile={(tab) => {
-          setPendingDraft(null);
-          setBookingStep("confirm-destination");
-          setActiveTab(tab);
-        }}
-        onBack={() => {
-          stopListeningImmediately();
-          setBookingStep("confirm-destination");
-        }}
-        onReplaySpeech={(text) => handleToggleSpeech(text, "select-overview")}
-        onToggleVoiceSelect={() => handleToggleListening("select")}
-        onSelectRide={handleConfirmBooking}
-        onToggleSpeech={handleToggleSpeech}
-        isSpeaking={isSpeaking}
-        speakingKey={speakingKey}
-      />
+      <div className="relative min-h-screen">
+        <RideSelectView
+          draft={pendingDraft}
+          language={language}
+          copy={copy}
+          isListeningSelect={isListening}
+          onLanguageChange={handleLanguageChange}
+          onNavigateProfile={(tab) => {
+            setPendingDraft(null);
+            setBookingStep("confirm-destination");
+            setActiveTab(tab);
+          }}
+          onBack={() => {
+            stopListeningImmediately();
+            setBookingStep("confirm-destination");
+          }}
+          onReplaySpeech={(text) => handleToggleSpeech(text, "select-overview")}
+          onToggleVoiceSelect={() => handleToggleListening("select")}
+          onSelectRide={handleConfirmBooking}
+          onToggleSpeech={handleToggleSpeech}
+          isSpeaking={isSpeaking}
+          speakingKey={speakingKey}
+        />
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            stopListeningImmediately();
+            setPendingDraft(null);
+            setActiveTab(tab);
+          }}
+          onSpeakAction={handleSpeakTabAction}
+          isListening={isListening}
+          copy={copy}
+          language={language}
+        />
+      </div>
     );
   }
 
   if (activeRide && showLiveTracker) {
     return (
-      <LiveTripTrackerView
-        ride={activeRide}
-        language={language}
-        copy={copy}
-        onLanguageChange={handleLanguageChange}
-        onNavigateProfile={(tab) => {
-          setShowLiveTracker(false);
-          setActiveTab(tab);
-        }}
-        onBack={() => {
-          setShowLiveTracker(false);
-          setActiveTab("travel-home");
-        }}
-        onReplayAnnouncement={(msg) => handleToggleSpeech(msg, "tracker-announcement")}
-        onShareGuardian={() => {
-          setActiveRide((prev) =>
-            prev ? { ...prev, sharedWithFamily: true } : prev
-          );
-          if (activeRide) {
-            void fetch("/api/guardian/share", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                sessionId: activeRide.id,
-                guardian_name: "Priya (Daughter)",
-                contact: "+91 98765 43210",
-                consent: true,
-              }),
-            }).catch(() => {});
-          }
-        }}
-        onEmergencyHelp={() => {
-          setShowLiveTracker(false);
-          setActiveTab("emergency-assistance");
-        }}
-        onCompleteRide={() => handleFinishOrCancelRide("Completed")}
-        onCancelRide={() => handleFinishOrCancelRide("Cancelled")}
-        onToggleSpeech={handleToggleSpeech}
-        isSpeaking={isSpeaking}
-        speakingKey={speakingKey}
-      />
+      <div className="relative min-h-screen">
+        <LiveTripTrackerView
+          ride={activeRide}
+          language={language}
+          copy={copy}
+          onLanguageChange={handleLanguageChange}
+          onNavigateProfile={(tab) => {
+            setShowLiveTracker(false);
+            setActiveTab(tab);
+          }}
+          onBack={() => {
+            setShowLiveTracker(false);
+            setActiveTab("travel-home");
+          }}
+          onReplayAnnouncement={(msg) => handleToggleSpeech(msg, "tracker-announcement")}
+          onShareGuardian={() => {
+            setActiveRide((prev) =>
+              prev ? { ...prev, sharedWithFamily: true } : prev
+            );
+            if (activeRide) {
+              void fetch("/api/guardian/share", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  sessionId: activeRide.id,
+                  guardian_name: "Priya (Daughter)",
+                  contact: "+91 98765 43210",
+                  consent: true,
+                }),
+              }).catch(() => {});
+            }
+          }}
+          onEmergencyHelp={() => {
+            setShowLiveTracker(false);
+            setActiveTab("emergency-assistance");
+          }}
+          onCompleteRide={() => handleFinishOrCancelRide("Completed")}
+          onCancelRide={() => handleFinishOrCancelRide("Cancelled")}
+          onToggleSpeech={handleToggleSpeech}
+          isSpeaking={isSpeaking}
+          speakingKey={speakingKey}
+        />
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            setShowLiveTracker(false);
+            setActiveTab(tab);
+          }}
+          onSpeakAction={handleSpeakTabAction}
+          isListening={isListening}
+          copy={copy}
+          language={language}
+        />
+      </div>
     );
   }
 
   if (showMealSelection) {
     if (selectedMeal) {
       return (
-        <MealConfirmView
-          meal={selectedMeal}
+        <div className="relative min-h-screen">
+          <MealConfirmView
+            meal={selectedMeal}
+            language={language}
+            copy={copy}
+            isListening={isListening}
+            onLanguageChange={handleLanguageChange}
+            onBack={() => {
+              stopListeningImmediately();
+              setSelectedMeal(null);
+            }}
+            onChangeDish={() => {
+              stopListeningImmediately();
+              setSelectedMeal(null);
+            }}
+            onConfirmOrder={() => {
+              const newOrder: ActiveMealOrder = {
+                id: `meal-${Date.now()}`,
+                meal: selectedMeal,
+                orderNumber: "284",
+                status: "Kitchen",
+                etaMinutes: 22,
+                driverName: "Suresh M.",
+                driverPhone: "+91 98000 11122",
+                driverRating: "4.9",
+                driverPhotoUrl:
+                  "https://lh3.googleusercontent.com/aida-public/AB6AXuA1vVDOiAx4kHjvb5PgcpnZX-dsD457JjwGYaTw28k_JChOFWv9rihTdhV15ABBrXQDG-fFtCDhBmSdJic0s033VVqYpZ660NvJWZPLR8k3lSWd_zZAxGupa6A2UKeeIBbYerEPP8jUS83APwtR98kI7aoNTE84c_1RZGYEljkVGnTOEPYfpuOXq3h08EDf5IERbxM-s_WYhwcJt_2JOptF1Qn_5UoBRKGt6CvhYOcR",
+                guardianName: "Ananya",
+                guardianPhone: "+91 98765 43210",
+                driverNote: "Please ring bell twice & speak loudly.",
+                placedAt: new Date().toLocaleTimeString([], {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+              };
+              setActiveMealOrder(newOrder);
+              setTimeout(() => {
+                setShowMealSelection(false);
+                setSelectedMeal(null);
+                setShowLiveMealTracker(true);
+              }, 1400);
+            }}
+            onToggleListening={() => handleToggleListening("normal")}
+            onToggleSpeech={handleToggleSpeech}
+            isSpeaking={isSpeaking}
+            speakingKey={speakingKey}
+          />
+          <BottomNav
+            activeTab={activeTab}
+            onSelectTab={(tab) => {
+              stopListeningImmediately();
+              setSelectedMeal(null);
+              setShowMealSelection(false);
+              setActiveTab(tab);
+            }}
+            onSpeakAction={handleSpeakTabAction}
+            isListening={isListening}
+            copy={copy}
+            language={language}
+          />
+        </div>
+      );
+    }
+
+    return (
+      <div className="relative min-h-screen">
+        <MealSelectView
           language={language}
           copy={copy}
           isListening={isListening}
           onLanguageChange={handleLanguageChange}
           onBack={() => {
             stopListeningImmediately();
+            setShowMealSelection(false);
             setSelectedMeal(null);
           }}
-          onChangeDish={() => {
+          onSelectMeal={(m) => {
             stopListeningImmediately();
-            setSelectedMeal(null);
-          }}
-          onConfirmOrder={() => {
-            const newOrder: ActiveMealOrder = {
-              id: `meal-${Date.now()}`,
-              meal: selectedMeal,
-              orderNumber: "284",
-              status: "Kitchen",
-              etaMinutes: 22,
-              driverName: "Suresh M.",
-              driverPhone: "+91 98000 11122",
-              driverRating: "4.9",
-              driverPhotoUrl:
-                "https://lh3.googleusercontent.com/aida-public/AB6AXuA1vVDOiAx4kHjvb5PgcpnZX-dsD457JjwGYaTw28k_JChOFWv9rihTdhV15ABBrXQDG-fFtCDhBmSdJic0s033VVqYpZ660NvJWZPLR8k3lSWd_zZAxGupa6A2UKeeIBbYerEPP8jUS83APwtR98kI7aoNTE84c_1RZGYEljkVGnTOEPYfpuOXq3h08EDf5IERbxM-s_WYhwcJt_2JOptF1Qn_5UoBRKGt6CvhYOcR",
-              guardianName: "Ananya",
-              guardianPhone: "+91 98765 43210",
-              driverNote: "Please ring bell twice & speak loudly.",
-              placedAt: new Date().toLocaleTimeString([], {
-                hour: "2-digit",
-                minute: "2-digit",
-              }),
-            };
-            setActiveMealOrder(newOrder);
-            setTimeout(() => {
-              setShowMealSelection(false);
-              setSelectedMeal(null);
-              setShowLiveMealTracker(true);
-            }, 1400);
+            setSelectedMeal(m);
           }}
           onToggleListening={() => handleToggleListening("normal")}
           onToggleSpeech={handleToggleSpeech}
           isSpeaking={isSpeaking}
           speakingKey={speakingKey}
         />
-      );
-    }
-
-    return (
-      <MealSelectView
-        language={language}
-        copy={copy}
-        isListening={isListening}
-        onLanguageChange={handleLanguageChange}
-        onBack={() => {
-          stopListeningImmediately();
-          setShowMealSelection(false);
-          setSelectedMeal(null);
-        }}
-        onSelectMeal={(m) => {
-          stopListeningImmediately();
-          setSelectedMeal(m);
-        }}
-        onToggleListening={() => handleToggleListening("normal")}
-        onToggleSpeech={handleToggleSpeech}
-        isSpeaking={isSpeaking}
-        speakingKey={speakingKey}
-      />
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            stopListeningImmediately();
+            setSelectedMeal(null);
+            setShowMealSelection(false);
+            setActiveTab(tab);
+          }}
+          onSpeakAction={handleSpeakTabAction}
+          isListening={isListening}
+          copy={copy}
+          language={language}
+        />
+      </div>
     );
   }
 
   if (activeMealOrder && showLiveMealTracker) {
     return (
-      <LiveMealTrackerView
-        order={activeMealOrder}
-        language={language}
-        copy={copy}
-        onLanguageChange={handleLanguageChange}
-        onBack={() => {
-          setShowLiveMealTracker(false);
-          setActiveTab("travel-home");
-        }}
-        onShareFamily={() => {
-          void fetch("/api/guardian/share", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              sessionId: activeMealOrder.id,
-              guardian_name: activeMealOrder.guardianName,
-              contact: activeMealOrder.guardianPhone,
-              consent: true,
-            }),
-          }).catch(() => {});
-        }}
-        onCompleteDelivery={() => {
-          setActiveMealOrder(null);
-          setShowLiveMealTracker(false);
-          setActiveTab("travel-home");
-        }}
-        onToggleSpeech={handleToggleSpeech}
-        isSpeaking={isSpeaking}
-        speakingKey={speakingKey}
-      />
+      <div className="relative min-h-screen">
+        <LiveMealTrackerView
+          order={activeMealOrder}
+          language={language}
+          copy={copy}
+          onLanguageChange={handleLanguageChange}
+          onBack={() => {
+            setShowLiveMealTracker(false);
+            setActiveTab("travel-home");
+          }}
+          onShareFamily={() => {
+            void fetch("/api/guardian/share", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                sessionId: activeMealOrder.id,
+                guardian_name: activeMealOrder.guardianName,
+                contact: activeMealOrder.guardianPhone,
+                consent: true,
+              }),
+            }).catch(() => {});
+          }}
+          onCompleteDelivery={() => {
+            setActiveMealOrder(null);
+            setShowLiveMealTracker(false);
+            setActiveTab("travel-home");
+          }}
+          onToggleSpeech={handleToggleSpeech}
+          isSpeaking={isSpeaking}
+          speakingKey={speakingKey}
+        />
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            setShowLiveMealTracker(false);
+            setActiveTab(tab);
+          }}
+          onSpeakAction={handleSpeakTabAction}
+          isListening={isListening}
+          copy={copy}
+          language={language}
+        />
+      </div>
     );
   }
 
   if (showMedsSchedule) {
     return (
-      <MedsScheduleView
-        language={language}
-        copy={copy}
-        isListening={isListening}
-        onLanguageChange={handleLanguageChange}
-        onBack={() => {
-          stopListeningImmediately();
-          setShowMedsSchedule(false);
-          setActiveTab("travel-home");
-        }}
-        onSelectRefill={(id, name, price) => {
-          setSelectedMedsData({ id, name, price });
-          setShowMedsSchedule(false);
-          setShowMedsConfirm(true);
-        }}
-        onToggleListening={() => handleToggleListening("normal")}
-        onToggleSpeech={handleToggleSpeech}
-        isSpeaking={isSpeaking}
-        speakingKey={speakingKey}
-      />
+      <div className="relative min-h-screen">
+        <MedsScheduleView
+          language={language}
+          copy={copy}
+          isListening={isListening}
+          onLanguageChange={handleLanguageChange}
+          onBack={() => {
+            stopListeningImmediately();
+            setShowMedsSchedule(false);
+            setActiveTab("travel-home");
+          }}
+          onSelectRefill={(id, name, price) => {
+            setSelectedMedsData({ id, name, price });
+            setShowMedsSchedule(false);
+            setShowMedsConfirm(true);
+          }}
+          onToggleListening={() => handleToggleListening("normal")}
+          onToggleSpeech={handleToggleSpeech}
+          isSpeaking={isSpeaking}
+          speakingKey={speakingKey}
+        />
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            stopListeningImmediately();
+            setShowMedsSchedule(false);
+            setActiveTab(tab);
+          }}
+          onSpeakAction={handleSpeakTabAction}
+          isListening={isListening}
+          copy={copy}
+          language={language}
+        />
+      </div>
     );
   }
 
   if (showMedsConfirm) {
     return (
-      <MedsConfirmView
-        language={language}
-        copy={copy}
-        isListening={isListening}
-        onLanguageChange={handleLanguageChange}
-        onBack={() => {
-          stopListeningImmediately();
-          setShowMedsConfirm(false);
-          setShowMedsSchedule(true);
-        }}
-        onConfirmRefill={() => {
-          stopListeningImmediately();
-          setShowMedsConfirm(false);
-          setShowMedsRefill(true);
-          const confirmMsg =
-            language === "te"
-              ? `మీ మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! అపోలో ఫార్మసీ ద్వారా ప్యాక్ చేయబడింది, రేపు ఉదయం 11:00 గంటలకు చేరుకుంటుంది. మొత్తం ₹${selectedMedsData?.price || 140}.`
-              : language === "hi"
-              ? `आपकी दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! अपोलो फार्मेसी द्वारा जाँची गई है, कल सुबह 11:00 बजे डिलीवरी होगी। कुल ₹${selectedMedsData?.price || 140}।`
-              : `Your medicine refill is confirmed! Verified by Apollo Pharmacy, delivery scheduled for tomorrow at 11:00 AM. Total is ${selectedMedsData?.price || 140} rupees.`;
-          setLiveCaption(`“${confirmMsg}”`);
-          handleToggleSpeech(confirmMsg, "meds-audio-update");
-        }}
-        onCancelRefill={() => {
-          stopListeningImmediately();
-          setShowMedsConfirm(false);
-          setShowMedsSchedule(true);
-        }}
-        onToggleListening={() => handleToggleListening("normal")}
-        onToggleSpeech={handleToggleSpeech}
-        isSpeaking={isSpeaking}
-        speakingKey={speakingKey}
-        medicineId={selectedMedsData?.id || "bp"}
-        medicineName={selectedMedsData?.name || "Telmisartan 40mg"}
-        priceInr={selectedMedsData?.price || 140}
-      />
+      <div className="relative min-h-screen">
+        <MedsConfirmView
+          language={language}
+          copy={copy}
+          isListening={isListening}
+          onLanguageChange={handleLanguageChange}
+          onBack={() => {
+            stopListeningImmediately();
+            setShowMedsConfirm(false);
+            setShowMedsSchedule(true);
+          }}
+          onConfirmRefill={() => {
+            stopListeningImmediately();
+            setShowMedsConfirm(false);
+            setShowMedsRefill(true);
+            const confirmMsg =
+              language === "te"
+                ? `మీ మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! అపోలో ఫార్మసీ ద్వారా ప్యాక్ చేయబడింది, రేపు ఉదయం 11:00 గంటలకు చేరుకుంటుంది. మొత్తం ₹${selectedMedsData?.price || 140}.`
+                : language === "hi"
+                ? `आपकी दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! अपोलो फार्मेसी द्वारा जाँची गई है, कल सुबह 11:00 बजे डिलीवरी होगी। कुल ₹${selectedMedsData?.price || 140}।`
+                : `Your medicine refill is confirmed! Verified by Apollo Pharmacy, delivery scheduled for tomorrow at 11:00 AM. Total is ${selectedMedsData?.price || 140} rupees.`;
+            setLiveCaption(`“${confirmMsg}”`);
+            handleToggleSpeech(confirmMsg, "meds-audio-update");
+          }}
+          onCancelRefill={() => {
+            stopListeningImmediately();
+            setShowMedsConfirm(false);
+            setShowMedsSchedule(true);
+          }}
+          onToggleListening={() => handleToggleListening("normal")}
+          onToggleSpeech={handleToggleSpeech}
+          isSpeaking={isSpeaking}
+          speakingKey={speakingKey}
+          medicineId={selectedMedsData?.id || "bp"}
+          medicineName={selectedMedsData?.name || "Telmisartan 40mg"}
+          priceInr={selectedMedsData?.price || 140}
+        />
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            stopListeningImmediately();
+            setShowMedsConfirm(false);
+            setShowMedsSchedule(true);
+            setActiveTab(tab);
+          }}
+          onSpeakAction={handleSpeakTabAction}
+          isListening={isListening}
+          copy={copy}
+          language={language}
+        />
+      </div>
     );
   }
 
   if (showMedsRefill) {
     return (
-      <MedsRefillView
-        language={language}
-        copy={copy}
-        isListening={isListening}
-        onLanguageChange={handleLanguageChange}
-        onBack={() => {
-          stopListeningImmediately();
-          setShowMedsRefill(false);
-          setShowMedsSchedule(true);
-        }}
-        onToggleListening={() => handleToggleListening("normal")}
-        onToggleSpeech={handleToggleSpeech}
-        isSpeaking={isSpeaking}
-        speakingKey={speakingKey}
-        selectedMedName={selectedMedsData?.name || "Telmisartan 40mg"}
-        selectedPrice={selectedMedsData?.price || 140}
-      />
+      <div className="relative min-h-screen">
+        <MedsRefillView
+          language={language}
+          copy={copy}
+          isListening={isListening}
+          onLanguageChange={handleLanguageChange}
+          onBack={() => {
+            stopListeningImmediately();
+            setShowMedsRefill(false);
+            setShowMedsSchedule(true);
+          }}
+          onToggleListening={() => handleToggleListening("normal")}
+          onToggleSpeech={handleToggleSpeech}
+          isSpeaking={isSpeaking}
+          speakingKey={speakingKey}
+          selectedMedName={selectedMedsData?.name || "Telmisartan 40mg"}
+          selectedPrice={selectedMedsData?.price || 140}
+        />
+        <BottomNav
+          activeTab={activeTab}
+          onSelectTab={(tab) => {
+            stopListeningImmediately();
+            setShowMedsRefill(false);
+            setActiveTab(tab);
+          }}
+          onSpeakAction={handleSpeakTabAction}
+          isListening={isListening}
+          copy={copy}
+          language={language}
+        />
+      </div>
     );
   }
 
@@ -1456,6 +1668,8 @@ export default function App() {
         onLanguageChange={handleLanguageChange}
         onNavigate={setActiveTab}
         copy={copy}
+        activeDomain={activeDomain}
+        onDomainChange={handleDomainChange}
       />
 
       <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-24 pb-36 bg-surface">
