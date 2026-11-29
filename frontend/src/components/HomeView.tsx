@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ActiveRide, LanguageCode, SavedPlace, UserPreferences } from "../types";
+import { ActiveMealOrder, ActiveRide, LanguageCode, SavedPlace, UserPreferences } from "../types";
 import { CURRENT_PICKUP_ADDRESS, RIDEGO_IMAGES } from "../data/rideData";
 import { TranslationCopy } from "../i18n";
 import { ImageWithFallback } from "./ImageWithFallback";
@@ -41,6 +41,7 @@ interface HomeViewProps {
   preferences: UserPreferences;
   savedPlaces: SavedPlace[];
   activeRide: ActiveRide | null;
+  activeMealOrder?: ActiveMealOrder | null;
   isListening: boolean;
   isProcessingVoice: boolean;
   micLevel?: number;
@@ -60,6 +61,7 @@ interface HomeViewProps {
   onSpeakRideStatus: () => void;
   onOpenTracker: () => void;
   onOpenMeals?: () => void;
+  onOpenMealTracker?: () => void;
   onToggleSpeech?: (text: string, key?: string) => void;
   isSpeaking?: boolean;
   speakingKey?: string | null;
@@ -71,6 +73,7 @@ export function HomeView({
   preferences,
   savedPlaces,
   activeRide,
+  activeMealOrder = null,
   isListening,
   isProcessingVoice,
   micLevel = 0,
@@ -90,6 +93,7 @@ export function HomeView({
   onSpeakRideStatus,
   onOpenTracker,
   onOpenMeals,
+  onOpenMealTracker,
   onToggleSpeech,
   isSpeaking = false,
   speakingKey = null,
@@ -141,6 +145,58 @@ export function HomeView({
           isSpeaking={isSpeaking}
           speakingKey={speakingKey}
         />
+      )}
+
+      {/* Active Food Delivery Banner for Dadaji */}
+      {activeMealOrder && (
+        <section
+          role="button"
+          tabIndex={0}
+          onClick={onOpenMealTracker}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onOpenMealTracker?.();
+            }
+          }}
+          className="bg-[#065F46] text-surface-container-lowest rounded-xl p-4 shadow-md flex items-center justify-between gap-3 cursor-pointer group border-2 border-[#043e2e]"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-12 h-12 rounded-xl bg-surface-container-lowest/20 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-[30px] text-surface-container-lowest material-symbols-filled animate-pulse">
+                restaurant
+              </span>
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="text-[12px] uppercase font-bold tracking-wider bg-surface-container-lowest/25 px-2 py-0.5 rounded text-surface-container-lowest">
+                  {currentLang === "te"
+                    ? "భోజనం దారిలో ఉంది"
+                    : currentLang === "hi"
+                    ? "भोजन रास्ते में"
+                    : "Meal En Route"}
+                </span>
+                <span className="text-[13px] text-surface-container-lowest/90 font-bold">
+                  ~{activeMealOrder.etaMinutes} mins
+                </span>
+              </div>
+              <p className="text-[17px] font-bold text-surface-container-lowest truncate mt-1">
+                {currentLang === "te"
+                  ? activeMealOrder.meal.nameTe
+                  : currentLang === "hi"
+                  ? activeMealOrder.meal.nameHi
+                  : activeMealOrder.meal.nameEn} • {activeMealOrder.driverName}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="w-10 h-10 rounded-full bg-surface-container-lowest text-[#065F46] flex items-center justify-center group-hover:scale-105 transition-transform shadow-sm">
+              <span className="material-symbols-outlined text-2xl font-bold">
+                chevron_right
+              </span>
+            </div>
+          </div>
+        </section>
       )}
 
       {/* Friendly Warm Greeting Section */}

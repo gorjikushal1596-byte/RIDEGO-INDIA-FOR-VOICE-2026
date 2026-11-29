@@ -40,7 +40,8 @@ import { RideSelectView } from "./components/RideSelectView";
 import { LiveTripTrackerView } from "./components/LiveTripTrackerView";
 import { MealSelectView, MEAL_OPTIONS } from "./components/MealSelectView";
 import { MealConfirmView } from "./components/MealConfirmView";
-import { MealOption } from "./types";
+import { LiveMealTrackerView } from "./components/LiveMealTrackerView";
+import { ActiveMealOrder, MealOption } from "./types";
 
 const STORAGE_KEYS = {
   lang: "ridego_language",
@@ -159,6 +160,8 @@ export default function App() {
   const [showLiveTracker, setShowLiveTracker] = useState(false);
   const [showMealSelection, setShowMealSelection] = useState(false);
   const [selectedMeal, setSelectedMeal] = useState<MealOption | null>(null);
+  const [activeMealOrder, setActiveMealOrder] = useState<ActiveMealOrder | null>(null);
+  const [showLiveMealTracker, setShowLiveMealTracker] = useState(false);
 
   const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
@@ -632,14 +635,35 @@ export default function App() {
               ? `आपका भोजन ऑर्डर स्वीकृत हो गया है! ${selectedMeal.restaurantHi} से गरमा-गरम ${mealName} लगभग ${selectedMeal.deliveryMins} मिनट में आपके घर पहुँचेगा। कुल ${selectedMeal.priceInr} रुपये।`
               : `Your food order is confirmed! Fresh ${selectedMeal.nameEn} from ${selectedMeal.restaurantEn} will arrive in ${selectedMeal.deliveryMins} minutes. Total is ${selectedMeal.priceInr} rupees.`;
 
+          const newOrder: ActiveMealOrder = {
+            id: `meal-${Date.now()}`,
+            meal: selectedMeal,
+            orderNumber: "284",
+            status: "Kitchen",
+            etaMinutes: 22,
+            driverName: "Suresh M.",
+            driverPhone: "+91 98000 11122",
+            driverRating: "4.9",
+            driverPhotoUrl:
+              "https://lh3.googleusercontent.com/aida-public/AB6AXuA1vVDOiAx4kHjvb5PgcpnZX-dsD457JjwGYaTw28k_JChOFWv9rihTdhV15ABBrXQDG-fFtCDhBmSdJic0s033VVqYpZ660NvJWZPLR8k3lSWd_zZAxGupa6A2UKeeIBbYerEPP8jUS83APwtR98kI7aoNTE84c_1RZGYEljkVGnTOEPYfpuOXq3h08EDf5IERbxM-s_WYhwcJt_2JOptF1Qn_5UoBRKGt6CvhYOcR",
+            guardianName: "Ananya",
+            guardianPhone: "+91 98765 43210",
+            driverNote: "Please ring bell twice & speak loudly.",
+            placedAt: new Date().toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          };
+
+          setActiveMealOrder(newOrder);
           setLiveCaption(`“${confirmMsg}”`);
           handleToggleSpeech(confirmMsg, "meal-order-success");
           setIsProcessingVoice(false);
           setTimeout(() => {
             setShowMealSelection(false);
             setSelectedMeal(null);
-            setActiveTab("travel-home");
-          }, 3500);
+            setShowLiveMealTracker(true);
+          }, 1500);
           return;
         }
 
@@ -1131,11 +1155,31 @@ export default function App() {
             setSelectedMeal(null);
           }}
           onConfirmOrder={() => {
+            const newOrder: ActiveMealOrder = {
+              id: `meal-${Date.now()}`,
+              meal: selectedMeal,
+              orderNumber: "284",
+              status: "Kitchen",
+              etaMinutes: 22,
+              driverName: "Suresh M.",
+              driverPhone: "+91 98000 11122",
+              driverRating: "4.9",
+              driverPhotoUrl:
+                "https://lh3.googleusercontent.com/aida-public/AB6AXuA1vVDOiAx4kHjvb5PgcpnZX-dsD457JjwGYaTw28k_JChOFWv9rihTdhV15ABBrXQDG-fFtCDhBmSdJic0s033VVqYpZ660NvJWZPLR8k3lSWd_zZAxGupa6A2UKeeIBbYerEPP8jUS83APwtR98kI7aoNTE84c_1RZGYEljkVGnTOEPYfpuOXq3h08EDf5IERbxM-s_WYhwcJt_2JOptF1Qn_5UoBRKGt6CvhYOcR",
+              guardianName: "Ananya",
+              guardianPhone: "+91 98765 43210",
+              driverNote: "Please ring bell twice & speak loudly.",
+              placedAt: new Date().toLocaleTimeString([], {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+            };
+            setActiveMealOrder(newOrder);
             setTimeout(() => {
               setShowMealSelection(false);
               setSelectedMeal(null);
-              setActiveTab("travel-home");
-            }, 3500);
+              setShowLiveMealTracker(true);
+            }, 1400);
           }}
           onToggleListening={() => handleToggleListening("normal")}
           onToggleSpeech={handleToggleSpeech}
@@ -1168,6 +1212,41 @@ export default function App() {
     );
   }
 
+  if (activeMealOrder && showLiveMealTracker) {
+    return (
+      <LiveMealTrackerView
+        order={activeMealOrder}
+        language={language}
+        copy={copy}
+        onLanguageChange={handleLanguageChange}
+        onBack={() => {
+          setShowLiveMealTracker(false);
+          setActiveTab("travel-home");
+        }}
+        onShareFamily={() => {
+          void fetch("/api/guardian/share", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              sessionId: activeMealOrder.id,
+              guardian_name: activeMealOrder.guardianName,
+              contact: activeMealOrder.guardianPhone,
+              consent: true,
+            }),
+          }).catch(() => {});
+        }}
+        onCompleteDelivery={() => {
+          setActiveMealOrder(null);
+          setShowLiveMealTracker(false);
+          setActiveTab("travel-home");
+        }}
+        onToggleSpeech={handleToggleSpeech}
+        isSpeaking={isSpeaking}
+        speakingKey={speakingKey}
+      />
+    );
+  }
+
   return (
     <div className="bg-surface text-on-surface min-h-screen flex flex-col">
       <TopBar
@@ -1185,6 +1264,7 @@ export default function App() {
             preferences={preferences}
             savedPlaces={savedPlaces}
             activeRide={activeRide}
+            activeMealOrder={activeMealOrder}
             isListening={isListening}
             isProcessingVoice={isProcessingVoice}
             micLevel={micLevel}
@@ -1233,6 +1313,7 @@ export default function App() {
             }}
             onOpenTracker={() => setShowLiveTracker(true)}
             onOpenMeals={() => setShowMealSelection(true)}
+            onOpenMealTracker={() => setShowLiveMealTracker(true)}
             onToggleSpeech={handleToggleSpeech}
             isSpeaking={isSpeaking}
             speakingKey={speakingKey}

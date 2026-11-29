@@ -116,6 +116,22 @@ export interface MealOption {
   descriptionHi?: string;
 }
 
+export interface ActiveMealOrder {
+  id: string;
+  meal: MealOption;
+  orderNumber: string;
+  status: "Confirmed" | "Kitchen" | "On Way" | "Delivered";
+  etaMinutes: number;
+  driverName: string;
+  driverPhone: string;
+  driverRating: string;
+  driverPhotoUrl: string;
+  guardianName: string;
+  guardianPhone: string;
+  driverNote: string;
+  placedAt: string;
+}
+
 export interface UserPreferences {
   speakerVolume: number;
   autoListen: boolean;
