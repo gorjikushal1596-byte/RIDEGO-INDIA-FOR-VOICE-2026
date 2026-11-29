@@ -2,6 +2,7 @@ import { useState } from "react";
 import { LanguageCode, MealOption } from "../types";
 import { TranslationCopy } from "../i18n";
 import { ImageWithFallback } from "./ImageWithFallback";
+import { RIDEGO_IMAGES } from "../data/rideData";
 
 export const MEAL_OPTIONS: MealOption[] = [
   {
@@ -167,32 +168,37 @@ export function MealSelectView({
 
   return (
     <div className="bg-surface text-on-surface min-h-screen flex flex-col antialiased">
-      {/* Top Header Bar */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-primary-container pt-safe shadow-[0_4px_16px_rgba(194,65,12,0.18)]">
-        <div className="h-20 px-4 max-w-xl mx-auto flex items-center justify-between gap-3 w-full">
-          <div className="flex items-center gap-3 flex-1 min-w-0">
+      {/* Top Header Bar - Stitch Rich Orange */}
+      <header className="fixed top-0 inset-x-0 z-50 bg-[#c2410c] text-white pt-safe shadow-[0_4px_16px_rgba(194,65,12,0.25)]">
+        <div className="h-20 px-4 max-w-xl mx-auto flex items-center justify-between gap-2 w-full">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               aria-label="Go Back"
               onClick={onBack}
-              className="w-12 h-12 rounded-xl bg-on-primary/15 text-on-primary flex items-center justify-center active:scale-95 transition-transform shrink-0"
+              className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full bg-[#9a3412] hover:bg-[#7c2d12] text-white flex items-center justify-center active:scale-95 transition-transform shrink-0 shadow-sm cursor-pointer"
             >
-              <span className="material-symbols-outlined text-[28px]">
+              <span className="material-symbols-outlined text-[26px]">
                 arrow_back
               </span>
             </button>
-            <h1 className="text-[24px] font-bold text-on-primary truncate leading-tight">
-              {language === "te"
-                ? "తాతయ్య భోజనం"
-                : language === "hi"
-                ? "दादाजी का भोजन"
-                : "Meal Selection"}
-            </h1>
+            <div className="flex flex-col min-w-0">
+              <span className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-white truncate leading-tight">
+                UGO
+              </span>
+              <span className="text-[13px] font-semibold text-orange-200 truncate leading-tight">
+                {language === "te"
+                  ? "తాతయ్య భోజనం"
+                  : language === "hi"
+                  ? "दादाजी का भोजन"
+                  : "Meal Selection"}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Language Switcher */}
-            <div className="flex items-center bg-primary rounded-full p-0.5 border-2 border-surface-container-lowest">
+            <div className="flex items-center bg-[#9a3412] rounded-full p-0.5 border border-orange-300/40">
               {langButtons.map((btn) => {
                 const active = language === btn.code;
                 return (
@@ -202,10 +208,10 @@ export function MealSelectView({
                     aria-label={btn.aria}
                     aria-pressed={active}
                     onClick={() => onLanguageChange(btn.code)}
-                    className={`min-h-[40px] px-2.5 rounded-full text-[15px] font-bold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`min-h-[32px] px-2 rounded-full text-xs font-bold transition-all ${
                       active
-                        ? "bg-surface text-primary"
-                        : "text-on-primary hover:bg-primary-container"
+                        ? "bg-white text-[#c2410c] shadow-xs"
+                        : "text-white hover:bg-orange-700"
                     }`}
                   >
                     {btn.label}
@@ -214,18 +220,29 @@ export function MealSelectView({
               })}
             </div>
 
-            <div className="px-2.5 py-1 rounded-full bg-surface-container-lowest/20 flex items-center gap-1 shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
-              <span className="text-[12px] uppercase font-bold text-on-primary">
-                {language === "te" ? "భోజనం" : language === "hi" ? "भोजन" : "Meals"}
+            <div className="hidden xs:flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/20 shadow-xs">
+              <span className="text-[11px] uppercase font-extrabold text-white">
+                {language === "te" ? "భోజనం" : language === "hi" ? "भोजन" : "MEALS"}
               </span>
+            </div>
+
+            {/* Dadaji's Photo Avatar with matching orange ring */}
+            <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 ring-2 ring-orange-200 ring-offset-2 ring-offset-[#c2410c] shadow-sm">
+              <ImageWithFallback
+                src={RIDEGO_IMAGES.profileAvatar}
+                alt="Dadaji's Profile"
+                className="w-full h-full object-cover"
+                fallbackIcon="person"
+                fallbackClassName="w-full h-full bg-[#9a3412] text-white flex items-center justify-center"
+              />
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto pt-24 pb-safe px-4 bg-surface">
-        <div className="flex flex-col w-full pb-72 space-y-4">
+      {/* Main Content Area - Clean pb-16, no overlapping bottom nav */}
+      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto pt-24 pb-16 px-4 bg-surface">
+        <div className="flex flex-col w-full pb-8 space-y-4">
           {/* Live Voice Transcript & Assistant Status Card */}
           <section
             className="w-full bg-surface-container-lowest rounded-xl p-4 shadow-[0_4px_0_0_#431407] relative overflow-hidden"
@@ -414,7 +431,7 @@ export function MealSelectView({
                     <button
                       type="button"
                       onClick={() => handleOrderMeal(meal)}
-                      className="w-full h-14 mt-1 rounded-xl bg-secondary-container hover:bg-secondary text-on-primary text-[18px] font-bold flex items-center justify-between px-4 shadow-[0_3px_0_0_#431407] active:translate-y-1 transition-all"
+                      className="w-full h-14 mt-1 rounded-xl bg-[#ea580c] hover:bg-[#c2410c] text-white text-[18px] font-bold flex items-center justify-between px-4 shadow-[0_3px_0_0_#431407] active:translate-y-1 transition-all cursor-pointer"
                       style={{ border: "2px solid #431407" }}
                     >
                       <span>

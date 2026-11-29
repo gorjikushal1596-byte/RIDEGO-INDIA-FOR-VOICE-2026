@@ -174,7 +174,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationCopy> = {
     cancelBtn: "Cancel",
     typeRequestLabel: "Or type where you want to go",
     typePlaceholder: "e.g., Take me to Apollo Hospital",
-    sendVoiceBtn: "Ask RideGo",
+    sendVoiceBtn: "Ask UGO",
     quickCommandsLabel: "Try saying or tapping",
     quickCommands: [
       "Take me to Apollo Hospital",

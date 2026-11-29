@@ -1476,19 +1476,6 @@ export default function App() {
             isSpeaking={isSpeaking}
             speakingKey={speakingKey}
           />
-          <BottomNav
-            activeTab={activeTab}
-            onSelectTab={(tab) => {
-              stopListeningImmediately();
-              setSelectedMeal(null);
-              setShowMealSelection(false);
-              setActiveTab(tab);
-            }}
-            onSpeakAction={handleSpeakTabAction}
-            isListening={isListening}
-            copy={copy}
-            language={language}
-          />
         </div>
       );
     }
@@ -1513,19 +1500,6 @@ export default function App() {
           onToggleSpeech={handleToggleSpeech}
           isSpeaking={isSpeaking}
           speakingKey={speakingKey}
-        />
-        <BottomNav
-          activeTab={activeTab}
-          onSelectTab={(tab) => {
-            stopListeningImmediately();
-            setSelectedMeal(null);
-            setShowMealSelection(false);
-            setActiveTab(tab);
-          }}
-          onSpeakAction={handleSpeakTabAction}
-          isListening={isListening}
-          copy={copy}
-          language={language}
         />
       </div>
     );
@@ -1563,17 +1537,6 @@ export default function App() {
           onToggleSpeech={handleToggleSpeech}
           isSpeaking={isSpeaking}
           speakingKey={speakingKey}
-        />
-        <BottomNav
-          activeTab={activeTab}
-          onSelectTab={(tab) => {
-            setShowLiveMealTracker(false);
-            setActiveTab(tab);
-          }}
-          onSpeakAction={handleSpeakTabAction}
-          isListening={isListening}
-          copy={copy}
-          language={language}
         />
       </div>
     );

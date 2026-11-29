@@ -85,25 +85,25 @@ export function TopBar({
 
   return (
     <header className={`fixed top-0 inset-x-0 z-50 text-white pt-safe transition-colors duration-300 ${domainHeaderBg}`}>
+      {/* Dynamic Domain Accent Line: Blue for Rides, Orange for Meals, Green for Meds */}
+      <div
+        className={`h-1.5 w-full transition-colors duration-300 ${
+          activeDomain === "CARE_MEDS"
+            ? "bg-[#10b981]"
+            : activeDomain === "MEALS"
+            ? "bg-[#ea580c]"
+            : "bg-[#3b82f6]"
+        }`}
+      />
       <div className="h-20 px-4 flex items-center justify-between gap-2 max-w-xl mx-auto w-full">
         <button
           type="button"
           onClick={() => onNavigate("travel-home")}
           className="flex items-center gap-2 text-left rounded-xl focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2 min-h-[44px]"
         >
-          <ImageWithFallback
-            src={RIDEGO_IMAGES.logo}
-            alt="RideGo Logo"
-            className="h-8 w-auto object-contain shrink-0"
-            fallbackIcon="directions_car"
-            fallbackClassName="h-8 w-8 rounded-lg bg-white/20 text-white"
-          />
           <div className="flex flex-col">
-            <span className="text-white text-[26px] font-bold leading-tight tracking-tight whitespace-nowrap">
-              {activeDomain === "CARE_MEDS" ? "VaniGo" : "RideGo"}
-            </span>
-            <span className={`text-[14px] font-bold leading-none whitespace-nowrap ${domainSubColor}`}>
-              {domainSubTitle}
+            <span className="text-white text-[28px] font-extrabold leading-tight tracking-tight whitespace-nowrap">
+              UGO
             </span>
           </div>
         </button>
@@ -150,46 +150,46 @@ export function TopBar({
         </div>
       </div>
 
-      {/* Prominent 3-Domain Switcher (Rides 🚖 | Meals 🍲 | Care & Meds 💊) */}
+      {/* Prominent 3-Domain Switcher (Rides 🚖 | Meals 🍲 | Meds 💊) */}
       {onDomainChange && (
         <div className="bg-surface-container-lowest/95 backdrop-blur-md px-3 py-1.5 border-t border-outline-variant/30 flex items-center justify-around gap-2 max-w-xl mx-auto w-full">
           <button
             type="button"
             onClick={() => onDomainChange("RIDES")}
-            className={`flex-1 py-1.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-[15px] font-bold ${
+            className={`flex-1 py-1.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-[15px] font-bold border-b-2 ${
               activeDomain === "RIDES"
-                ? "bg-[#00236f] text-white shadow-sm ring-2 ring-[#00236f]/40"
-                : "text-on-surface-variant hover:bg-surface-container hover:text-primary"
+                ? "bg-[#00236f] text-white shadow-sm border-blue-400"
+                : "border-transparent text-on-surface-variant hover:bg-surface-container hover:text-primary"
             }`}
           >
             <span>🚖</span>
-            <span>{language === "te" ? "రైడ్స్" : language === "hi" ? "सवारी" : "Rides"}</span>
+            <span>Rides</span>
           </button>
 
           <button
             type="button"
             onClick={() => onDomainChange("MEALS")}
-            className={`flex-1 py-1.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-[15px] font-bold ${
+            className={`flex-1 py-1.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-[15px] font-bold border-b-2 ${
               activeDomain === "MEALS"
-                ? "bg-[#c2410c] text-white shadow-sm ring-2 ring-[#c2410c]/40"
-                : "text-on-surface-variant hover:bg-surface-container hover:text-[#c2410c]"
+                ? "bg-[#c2410c] text-white shadow-sm border-orange-400"
+                : "border-transparent text-on-surface-variant hover:bg-surface-container hover:text-[#c2410c]"
             }`}
           >
             <span>🍲</span>
-            <span>{language === "te" ? "భోజనం" : language === "hi" ? "भोजन" : "Meals"}</span>
+            <span>Meals</span>
           </button>
 
           <button
             type="button"
             onClick={() => onDomainChange("CARE_MEDS")}
-            className={`flex-1 py-1.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-[15px] font-bold ${
+            className={`flex-1 py-1.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-[15px] font-bold border-b-2 ${
               activeDomain === "CARE_MEDS"
-                ? "bg-[#065f46] text-white shadow-sm ring-2 ring-[#065f46]/40"
-                : "text-on-surface-variant hover:bg-surface-container hover:text-[#065f46]"
+                ? "bg-[#065f46] text-white shadow-sm border-emerald-400"
+                : "border-transparent text-on-surface-variant hover:bg-surface-container hover:text-[#065f46]"
             }`}
           >
             <span>💊</span>
-            <span>{language === "te" ? "మందులు" : language === "hi" ? "दवाइयाँ" : "Care & Meds"}</span>
+            <span>Meds</span>
           </button>
         </div>
       )}

@@ -137,11 +137,7 @@ export function MedsConfirmView({
             </button>
             <div className="flex flex-col min-w-0">
               <span className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-white truncate leading-tight">
-                {language === "te"
-                  ? "వాణిగో 💊 మందుల షెడ్యూల్"
-                  : language === "hi"
-                  ? "वाणीगो 💊 दवाइयाँ और देखभाल"
-                  : "VaniGo 💊 Care & Meds"}
+                UGO
               </span>
               <span className="text-[13px] font-semibold text-[#8bd6b7] truncate leading-tight">
                 {language === "te"

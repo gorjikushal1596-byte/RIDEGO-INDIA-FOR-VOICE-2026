@@ -117,7 +117,7 @@ export function RideSelectView({
                 fallbackClassName="h-8 w-8 rounded-lg bg-primary text-on-primary shrink-0"
               />
               <h1 className="text-on-primary text-[24px] font-bold tracking-tight leading-tight truncate max-w-[180px]">
-                {copy.rideConfirmHeader}
+                UGO
               </h1>
             </div>
           </div>

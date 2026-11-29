@@ -607,10 +607,10 @@ export function HomeView({
             <div className="flex items-center gap-2">
               <h2 className="text-[20px] font-bold text-on-surface truncate">
                 {currentLang === "te"
-                  ? "వాణిగో 💊 మందులు & ఆరోగ్యం"
+                  ? "UGO 💊 మందులు"
                   : currentLang === "hi"
-                  ? "वाणीगो 💊 दवाइयाँ और देखभाल"
-                  : "VaniGo 💊 Care & Meds"}
+                  ? "UGO 💊 दवाइयाँ"
+                  : "UGO 💊 Meds"}
               </h2>
               <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-primary-fixed text-on-primary-fixed">
                 Apollo 24/7
