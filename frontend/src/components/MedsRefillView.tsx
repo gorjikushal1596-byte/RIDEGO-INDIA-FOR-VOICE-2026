@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { LanguageCode } from "../types";
 import { TranslationCopy } from "../i18n";
+import { RIDEGO_IMAGES } from "../data/rideData";
 import { ImageWithFallback } from "./ImageWithFallback";
 
 interface MedsRefillViewProps {
@@ -114,34 +115,34 @@ export function MedsRefillView({
   };
 
   return (
-    <div className="bg-surface font-body-lg text-body-lg text-on-surface flex flex-col min-h-screen antialiased">
-      {/* Fixed Header Bar */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-primary-container text-on-primary pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.08)]">
+    <div className="meds-theme bg-surface font-body-lg text-body-lg text-on-surface flex flex-col min-h-screen antialiased">
+      {/* Fixed Header Bar - Consistent Medical Green Across All 3 Meds Pages */}
+      <header className="fixed top-0 inset-x-0 z-50 bg-[#004532] text-white pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.08)]">
         <div className="h-20 px-4 max-w-xl mx-auto flex items-center justify-between gap-2 w-full">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               aria-label="Go back"
               onClick={onBack}
-              className="w-12 h-12 rounded-full flex items-center justify-center text-on-primary bg-primary hover:bg-tertiary transition-colors active:scale-95 shrink-0 cursor-pointer"
+              className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full flex items-center justify-center text-white bg-[#003828] hover:bg-[#00261b] transition-colors active:scale-95 shrink-0 cursor-pointer shadow-sm"
             >
-              <span className="material-symbols-outlined text-[28px]">
+              <span className="material-symbols-outlined text-[26px]">
                 arrow_back
               </span>
             </button>
             <div className="flex flex-col min-w-0">
-              <span className="text-[20px] sm:text-[22px] font-bold tracking-tight text-on-primary truncate">
+              <span className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-white truncate leading-tight">
                 {language === "te"
-                  ? "వాణిగో 💊 మందులు & ఆరోగ్యం"
+                  ? "వాణిగో 💊 మందుల షెడ్యూల్"
                   : language === "hi"
                   ? "वाणीगो 💊 दवाइयाँ और देखभाल"
                   : "VaniGo 💊 Care & Meds"}
               </span>
-              <span className="text-[13px] text-on-primary-container truncate font-medium">
+              <span className="text-[13px] text-[#8bd6b7] truncate font-semibold leading-tight">
                 {language === "te"
                   ? "నేటి మందుల షెడ్యూల్"
                   : language === "hi"
-                  ? "आज की दवाइयों का समय"
+                  ? "आज का दवा शेड्यूल"
                   : "Today Meds Schedule"}
               </span>
             </div>
@@ -149,7 +150,7 @@ export function MedsRefillView({
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Language Switcher */}
-            <div className="flex items-center bg-primary rounded-full p-0.5 border border-primary-fixed/40">
+            <div className="flex items-center bg-[#003828] rounded-full p-0.5 border border-[#8bd6b7]/40">
               {langButtons.map((btn) => {
                 const active = language === btn.code;
                 return (
@@ -159,10 +160,10 @@ export function MedsRefillView({
                     aria-label={btn.aria}
                     aria-pressed={active}
                     onClick={() => onLanguageChange(btn.code)}
-                    className={`min-h-[36px] px-2 rounded-full text-[13px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`min-h-[32px] px-2 rounded-full text-xs font-bold transition-all ${
                       active
-                        ? "bg-surface text-primary"
-                        : "text-on-primary hover:bg-primary-container"
+                        ? "bg-[#97f5cc] text-[#002116] shadow-xs"
+                        : "text-white hover:bg-[#065f46]"
                     }`}
                   >
                     {btn.label}
@@ -171,34 +172,38 @@ export function MedsRefillView({
               })}
             </div>
 
-            <div className="hidden xs:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-fixed text-on-primary-fixed border border-primary-fixed-dim">
-              <span className="w-2.5 h-2.5 rounded-full bg-primary animate-pulse" />
+            <div className="hidden xs:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#a6f2d1] text-[#002116] border border-[#8bd6b6]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#004532] animate-pulse" />
               <span className="text-[11px] uppercase tracking-wider font-extrabold">
                 {language === "te" ? "మందుల మోడ్" : language === "hi" ? "दवा मोड" : "MEDS MODE"}
               </span>
             </div>
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0 border-2 border-primary-fixed/40">
-              <span className="material-symbols-outlined text-on-primary text-[22px]">
-                person
-              </span>
+            <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 ring-2 ring-[#97f5cc] ring-offset-2 ring-offset-[#004532] shadow-sm">
+              <ImageWithFallback
+                src={RIDEGO_IMAGES.profileAvatar}
+                alt="Dadaji's Profile"
+                className="w-full h-full object-cover"
+                fallbackIcon="person"
+                fallbackClassName="w-full h-full bg-[#003828] text-white flex items-center justify-center"
+              />
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-24 pb-safe bg-surface">
-        <div className="flex flex-col w-full pb-72 space-y-4">
+      {/* Main Content Area - Clean pb-16 clearance, no overlapping bottom nav */}
+      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-24 pb-16 bg-surface">
+        <div className="flex flex-col w-full pb-8 space-y-4">
           {/* Top Success Confirmation Banner */}
-          <section className="bg-primary-container text-on-primary p-4 rounded-xl shadow-md border-2 border-primary">
+          <section className="bg-[#004532] text-white p-4 rounded-xl shadow-md border-2 border-[#003828]">
             <div className="flex items-center justify-between gap-2 mb-2">
               <div className="flex items-center gap-2 min-w-0">
                 <span
-                  className="material-symbols-outlined text-[32px] text-tertiary-fixed shrink-0 material-symbols-filled"
+                  className="material-symbols-outlined text-[32px] text-[#97f5cc] shrink-0 material-symbols-filled"
                 >
                   check_circle
                 </span>
-                <h2 className="text-[20px] sm:text-[22px] font-bold text-on-primary tracking-tight truncate">
+                <h2 className="text-[20px] sm:text-[22px] font-bold text-white tracking-tight truncate">
                   {language === "te"
                     ? "మందుల రీఫిల్ ఖరారైంది!"
                     : language === "hi"
@@ -206,13 +211,13 @@ export function MedsRefillView({
                     : "Medicine Refill Confirmed!"}
                 </h2>
               </div>
-              <span className="bg-primary px-3 py-1 rounded-full text-on-primary text-[13px] font-bold shrink-0">
+              <span className="bg-[#003828] border border-[#8bd6b7]/30 px-3 py-1 rounded-full text-white text-[13px] font-bold shrink-0">
                 #AP-88421
               </span>
             </div>
 
             {/* Spoken Voice Update Box */}
-            <div className="bg-primary text-on-primary p-3 rounded-lg mt-2 flex items-start gap-3 border border-primary-fixed/20">
+            <div className="bg-[#003828] text-white p-3 rounded-lg mt-2 flex items-start gap-3 border border-[#8bd6b7]/20">
               <button
                 type="button"
                 id="voicePlayBtn"
@@ -252,14 +257,14 @@ export function MedsRefillView({
           {/* Step Progress Tracker Card */}
           <section className="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant/40">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-[17px] text-primary font-bold">
+              <span className="text-[17px] text-[#004532] font-bold">
                 {language === "te"
                   ? "ప్రిస్క్రిప్షన్ స్థితి"
                   : language === "hi"
                   ? "प्रिस्क्रिप्शन स्थिति"
                   : "Prescription Status"}
               </span>
-              <span className="text-[13px] px-2.5 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-bold">
+              <span className="text-[13px] px-2.5 py-1 rounded-full bg-[#97f5cc] text-[#002116] font-bold">
                 {language === "te"
                   ? "దశ 3 / 4: పంపిణీకి సిద్ధంగా ఉంది"
                   : language === "hi"
@@ -271,7 +276,7 @@ export function MedsRefillView({
             {/* Progress Meter */}
             <div className="w-full bg-surface-container-high h-4 rounded-full overflow-hidden mb-4">
               <div
-                className="bg-primary-container h-full rounded-full transition-all duration-700 ease-out"
+                className="bg-[#004532] h-full rounded-full transition-all duration-700 ease-out"
                 style={{ width: "75%" }}
               />
             </div>
@@ -279,22 +284,22 @@ export function MedsRefillView({
             {/* 4 Milestones */}
             <div className="grid grid-cols-4 gap-1 text-center">
               <div className="flex flex-col items-center">
-                <div className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center mb-1">
+                <div className="w-9 h-9 rounded-full bg-[#004532] text-white flex items-center justify-center mb-1">
                   <span className="material-symbols-outlined text-[20px] material-symbols-filled">
                     check
                   </span>
                 </div>
-                <span className="text-[13px] text-primary font-bold">
+                <span className="text-[13px] text-[#004532] font-bold">
                   {language === "te" ? "ధృవీకరించబడింది" : language === "hi" ? "जाँचा गया" : "Rx Verified"}
                 </span>
               </div>
               <div className="flex flex-col items-center">
-                <div className="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center mb-1">
+                <div className="w-9 h-9 rounded-full bg-[#004532] text-white flex items-center justify-center mb-1">
                   <span className="material-symbols-outlined text-[20px] material-symbols-filled">
                     check
                   </span>
                 </div>
-                <span className="text-[13px] text-primary font-bold">
+                <span className="text-[13px] text-[#004532] font-bold">
                   {language === "te" ? "ప్యాక్ అయింది" : language === "hi" ? "पैक हुआ" : "Packed"}
                 </span>
               </div>
@@ -324,7 +329,7 @@ export function MedsRefillView({
           {/* Order & Pharmacy Details Card */}
           <section className="bg-surface-container-lowest p-4 rounded-xl shadow-sm border border-outline-variant/40 space-y-3.5">
             <div className="flex items-start gap-3">
-              <div className="w-14 h-14 rounded-xl bg-tertiary-fixed text-on-tertiary-fixed flex items-center justify-center shrink-0">
+              <div className="w-14 h-14 rounded-xl bg-[#d1f7eb] text-[#004532] flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[32px]">
                   medication
                 </span>
@@ -341,7 +346,7 @@ export function MedsRefillView({
                     : "30 Tablets • Daily Morning Dose"}
                 </p>
                 <div className="mt-1 flex items-center gap-2">
-                  <span className="text-[13px] font-bold text-primary bg-primary-fixed/40 px-2 py-0.5 rounded">
+                  <span className="text-[13px] font-bold text-[#004532] bg-[#ddf8f1] px-2 py-0.5 rounded">
                     {language === "te"
                       ? `చెల్లించారు ₹${selectedPrice} (క్యాష్ ఆన్ డెలివరీ / UPI)`
                       : language === "hi"
@@ -355,7 +360,7 @@ export function MedsRefillView({
             {/* Certified Pharmacy Badge */}
             <div className="bg-surface-container-low px-3 py-2 rounded-lg flex items-center gap-2 border border-outline-variant/30">
               <span
-                className="material-symbols-outlined text-primary text-[24px] material-symbols-filled"
+                className="material-symbols-outlined text-[#004532] text-[24px] material-symbols-filled"
               >
                 local_pharmacy
               </span>
@@ -370,7 +375,7 @@ export function MedsRefillView({
 
             {/* Scheduled Delivery Slot Highlight */}
             <div className="bg-surface-container p-3 rounded-xl flex items-center gap-3">
-              <div className="w-12 h-12 rounded-full bg-primary-container text-on-primary flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 rounded-full bg-[#004532] text-white flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-[28px]">
                   schedule
                 </span>
@@ -402,7 +407,7 @@ export function MedsRefillView({
                     alt="Rajesh V. - Apollo Delivery Partner"
                     className="w-full h-full object-cover"
                     fallbackIcon="person"
-                    fallbackClassName="w-full h-full bg-surface-container text-primary flex items-center justify-center"
+                    fallbackClassName="w-full h-full bg-surface-container text-[#004532] flex items-center justify-center"
                   />
                 </div>
                 <div className="flex flex-col min-w-0">
@@ -411,7 +416,7 @@ export function MedsRefillView({
                       Rajesh V.
                     </h4>
                     <span
-                      className="material-symbols-outlined text-primary text-[20px] material-symbols-filled"
+                      className="material-symbols-outlined text-[#004532] text-[20px] material-symbols-filled"
                     >
                       verified
                     </span>
@@ -465,7 +470,7 @@ export function MedsRefillView({
 
               {/* High-Affordance Call Button */}
               <a
-                className="w-full min-h-[54px] bg-primary hover:bg-tertiary text-on-primary rounded-xl flex items-center justify-center gap-2 font-bold text-[17px] shadow-sm active:scale-95 transition-transform"
+                className="w-full min-h-[54px] bg-[#004532] hover:bg-[#065f46] text-white rounded-xl flex items-center justify-center gap-2 font-bold text-[17px] shadow-sm active:scale-95 transition-transform"
                 href="tel:+919876543210"
               >
                 <span className="material-symbols-outlined text-[24px]">
@@ -483,10 +488,10 @@ export function MedsRefillView({
           </section>
 
           {/* Guardian Healthcare Safety Alert Card */}
-          <section className="bg-tertiary-fixed/30 p-4 rounded-xl shadow-sm border-2 border-primary/20 space-y-3">
+          <section className="bg-[#ddf8f1] p-4 rounded-xl shadow-sm border-2 border-[#97f5cc] space-y-3">
             <div className="flex items-center gap-2">
               <span
-                className="material-symbols-outlined text-primary text-[30px] material-symbols-filled"
+                className="material-symbols-outlined text-[#004532] text-[30px] material-symbols-filled"
               >
                 shield_person
               </span>
@@ -502,21 +507,21 @@ export function MedsRefillView({
               {language === "te" ? (
                 <>
                   ప్రిస్క్రిప్షన్ వివరాలు మరియు డెలివరీ సమయం మీ కుమార్తెకు ఆటోమేటిక్‌గా పంపబడ్డాయి:{" "}
-                  <strong className="text-primary font-bold">
+                  <strong className="text-[#004532] font-bold">
                     అనన్య (+91 98765 43210)
                   </strong>.
                 </>
               ) : language === "hi" ? (
                 <>
                   दवा की पुष्टि और डिलीवरी का समय आपकी बेटी को भेज दिया गया है:{" "}
-                  <strong className="text-primary font-bold">
+                  <strong className="text-[#004532] font-bold">
                     अनन्या (+91 98765 43210)
                   </strong>.
                 </>
               ) : (
                 <>
                   Prescription confirmation and delivery schedule automatically sent via WhatsApp to your daughter:{" "}
-                  <strong className="text-primary font-bold">
+                  <strong className="text-[#004532] font-bold">
                     Ananya (+91 98765 43210)
                   </strong>.
                 </>

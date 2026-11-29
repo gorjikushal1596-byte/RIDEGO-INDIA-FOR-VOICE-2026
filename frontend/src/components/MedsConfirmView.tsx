@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { LanguageCode } from "../types";
 import { TranslationCopy } from "../i18n";
+import { RIDEGO_IMAGES } from "../data/rideData";
+import { ImageWithFallback } from "./ImageWithFallback";
 
 export interface MedsConfirmViewProps {
   language: LanguageCode;
@@ -120,50 +122,50 @@ export function MedsConfirmView({
   ];
 
   return (
-    <div className="bg-surface font-sans text-on-surface flex flex-col min-h-screen pb-24">
-      {/* Top Header */}
-      <header className="fixed top-0 inset-x-0 z-40 bg-primary-container text-on-primary pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.06)]">
-        <div className="h-20 px-4 flex items-center justify-between gap-2 max-w-xl mx-auto">
+    <div className="meds-theme bg-surface font-sans text-on-surface flex flex-col min-h-screen pb-24">
+      {/* Top Header - Consistent Medical Green Across All 3 Meds Pages */}
+      <header className="fixed top-0 inset-x-0 z-40 bg-[#004532] text-white pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.06)]">
+        <div className="h-20 px-4 flex items-center justify-between gap-2 max-w-xl mx-auto w-full">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onBack}
               aria-label="Go back"
-              className="w-14 h-14 min-w-[56px] min-h-[56px] rounded-full flex items-center justify-center text-on-primary bg-primary hover:bg-tertiary transition-colors active:scale-95 cursor-pointer shadow-sm"
+              className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full flex items-center justify-center text-white bg-[#003828] hover:bg-[#00261b] transition-colors active:scale-95 cursor-pointer shadow-sm"
             >
-              <span className="material-symbols-outlined text-[28px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[26px]">arrow_back</span>
             </button>
             <div className="flex flex-col min-w-0">
-              <span className="text-[22px] sm:text-[24px] font-extrabold tracking-tight text-on-primary truncate">
+              <span className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-white truncate leading-tight">
                 {language === "te"
-                  ? "వాణిగో 💊 మందులు & ఆరోగ్యం"
+                  ? "వాణిగో 💊 మందుల షెడ్యూల్"
                   : language === "hi"
                   ? "वाणीगो 💊 दवाइयाँ और देखभाल"
                   : "VaniGo 💊 Care & Meds"}
               </span>
-              <span className="text-[14px] font-semibold text-on-primary-container truncate">
+              <span className="text-[13px] font-semibold text-[#8bd6b7] truncate leading-tight">
                 {language === "te"
-                  ? "1-ట్యాప్ రీఫిల్ ధృవీకరణ"
+                  ? "1-ట్యాప్ రీఫిల్"
                   : language === "hi"
-                  ? "1-टैप रीफ़िल सत्यापन"
-                  : "One Tap Refill Verification"}
+                  ? "1-टैप रीफ़िल"
+                  : "One Tap Refill"}
               </span>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Language Selector Pills */}
-            <div className="flex items-center bg-primary/40 rounded-full p-1 border border-primary-fixed/30">
+            <div className="flex items-center bg-[#003828] rounded-full p-0.5 border border-[#8bd6b7]/40">
               {langButtons.map((btn) => (
                 <button
                   key={btn.code}
                   type="button"
                   onClick={() => onLanguageChange(btn.code)}
                   aria-label={btn.aria}
-                  className={`min-w-[34px] h-[34px] px-2 rounded-full text-xs font-bold transition-all ${
+                  className={`min-w-[32px] h-[32px] px-2 rounded-full text-xs font-bold transition-all ${
                     language === btn.code
-                      ? "bg-primary-fixed text-on-primary-fixed shadow-xs"
-                      : "text-on-primary hover:bg-primary-fixed/20"
+                      ? "bg-[#97f5cc] text-[#002116] shadow-xs"
+                      : "text-white hover:bg-[#065f46]"
                   }`}
                 >
                   {btn.label}
@@ -171,24 +173,37 @@ export function MedsConfirmView({
               ))}
             </div>
 
-            <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center shrink-0 border-2 border-primary-fixed/40">
-              <span className="material-symbols-outlined text-on-primary text-[22px]">person</span>
+            <div className="hidden xs:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#a6f2d1] text-[#002116] border border-[#8bd6b6]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#004532] animate-pulse" />
+              <span className="text-[11px] uppercase tracking-wider font-extrabold">
+                {language === "te" ? "మందుల మోడ్" : language === "hi" ? "दवा मोड" : "MEDS MODE"}
+              </span>
+            </div>
+
+            <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 ring-2 ring-[#97f5cc] ring-offset-2 ring-offset-[#004532] shadow-sm">
+              <ImageWithFallback
+                src={RIDEGO_IMAGES.profileAvatar}
+                alt="Dadaji's Profile"
+                className="w-full h-full object-cover"
+                fallbackIcon="person"
+                fallbackClassName="w-full h-full bg-[#003828] text-white flex items-center justify-center"
+              />
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 pb-72 space-y-4">
+      {/* Main Container - Clean pb-16 clearance, no overlapping bottom nav */}
+      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 pb-16 space-y-4">
         {/* Progress Header */}
         <div className="w-full bg-surface-container-high rounded-xl p-3 shadow-xs">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-primary text-[26px] material-symbols-filled">
+              <span className="material-symbols-outlined text-[#004532] text-[26px] material-symbols-filled">
                 task_alt
               </span>
               <div className="flex flex-col">
-                <span className="text-[13px] font-extrabold text-primary uppercase tracking-wider">
+                <span className="text-[13px] font-extrabold text-[#004532] uppercase tracking-wider">
                   {language === "te" ? "దశ 2 / 2" : language === "hi" ? "चरण 2 का 2" : "Step 2 of 2"}
                 </span>
                 <span className="text-[17px] font-bold text-on-surface">
@@ -200,7 +215,7 @@ export function MedsConfirmView({
                 </span>
               </div>
             </div>
-            <div className="bg-primary-fixed text-on-primary-fixed px-3 py-1 rounded-full flex items-center gap-1.5 shadow-xs">
+            <div className="bg-[#97f5cc] text-[#002116] px-3 py-1 rounded-full flex items-center gap-1.5 shadow-xs">
               <span className="material-symbols-outlined text-[18px] material-symbols-filled">
                 verified_user
               </span>
@@ -212,9 +227,9 @@ export function MedsConfirmView({
         </div>
 
         {/* Voice Recognition Review HUD */}
-        <div className="w-full bg-tertiary-fixed/30 rounded-2xl p-4 shadow-xs border border-tertiary-fixed-dim">
+        <div className="w-full bg-[#d1f7eb] rounded-2xl p-4 shadow-xs border border-[#97f5cc]">
           <div className="flex items-center justify-between gap-2 mb-2.5">
-            <div className="flex items-center gap-1.5 bg-primary-container text-on-primary px-3 py-1 rounded-full shadow-xs">
+            <div className="flex items-center gap-1.5 bg-[#065f46] text-white px-3 py-1 rounded-full shadow-xs">
               <span className="material-symbols-outlined text-[18px] animate-pulse">graphic_eq</span>
               <span className="text-xs font-extrabold tracking-wide">
                 {language === "te"
@@ -225,7 +240,7 @@ export function MedsConfirmView({
               </span>
             </div>
             <div className="flex items-center gap-1 bg-surface-container-highest text-on-surface-variant px-2.5 py-1 rounded-full text-xs font-bold">
-              <span className="material-symbols-outlined text-[16px] text-primary material-symbols-filled">
+              <span className="material-symbols-outlined text-[16px] text-[#004532] material-symbols-filled">
                 volume_up
               </span>
               <span>{language === "te" ? "ఆటో-రీడ్" : language === "hi" ? "ऑटो-रीड" : "Auto-read"}</span>
@@ -365,19 +380,19 @@ export function MedsConfirmView({
           </div>
 
           {/* Doctor Verification Stamp */}
-          <div className="bg-primary-fixed/40 p-3 rounded-xl flex items-center gap-3 border border-primary-fixed/60">
-            <span className="material-symbols-outlined text-primary text-[26px] material-symbols-filled">
+          <div className="bg-[#d1f7eb] p-3 rounded-xl flex items-center gap-3 border border-[#97f5cc]">
+            <span className="material-symbols-outlined text-[#004532] text-[26px] material-symbols-filled">
               verified
             </span>
             <div className="flex flex-col min-w-0">
-              <span className="text-[15px] font-bold text-on-primary-fixed">
+              <span className="text-[15px] font-bold text-[#004532]">
                 {language === "te"
                   ? "యాక్టివ్ డాక్టర్ ప్రిస్క్రిప్షన్ ధృవీకరించబడింది"
                   : language === "hi"
                   ? "सक्रिय डॉक्टर पर्ची सत्यापित"
                   : "Active Doctor Rx Verified"}
               </span>
-              <span className="text-[14px] font-medium text-on-primary-fixed-variant">
+              <span className="text-[14px] font-medium text-on-surface-variant">
                 Dr. K. Ramanathan, MD (Cardiology)
               </span>
             </div>
@@ -391,7 +406,7 @@ export function MedsConfirmView({
             </div>
             <div className="flex justify-between items-center text-[15px] text-on-surface-variant">
               <span>{language === "te" ? "సీనియర్ కేర్ డెలివరీ:" : language === "hi" ? "वरिष्ठ नागरिक डिलीवरी:" : "Elderly Priority Delivery:"}</span>
-              <span className="font-bold text-primary">
+              <span className="font-bold text-[#004532]">
                 {language === "te" ? "ఉచితం (₹0)" : language === "hi" ? "मुफ़्त (₹0)" : "FREE (₹0)"}
               </span>
             </div>
@@ -413,12 +428,12 @@ export function MedsConfirmView({
                   {language === "te" ? "దాచిన ఛార్జీలు లేవు" : language === "hi" ? "कोई छुपा शुल्क नहीं" : "Zero hidden packing costs"}
                 </span>
               </div>
-              <span className="text-[34px] text-primary font-extrabold leading-none">
+              <span className="text-[34px] text-[#004532] font-extrabold leading-none">
                 ₹{priceInr}
               </span>
             </div>
 
-            <div className="flex items-center gap-2 pt-1 text-primary text-[14px] font-bold">
+            <div className="flex items-center gap-2 pt-1 text-[#004532] text-[14px] font-bold">
               <span className="material-symbols-outlined text-[20px] material-symbols-filled">
                 payments
               </span>
@@ -460,7 +475,7 @@ export function MedsConfirmView({
             id="confirmRefillBtn"
             onClick={onConfirmRefill}
             aria-label="Confirm medicine refill order"
-            className="w-full min-h-[64px] bg-primary text-on-primary rounded-xl px-5 flex items-center justify-center gap-3 shadow-md hover:bg-tertiary active:scale-[0.98] transition-all cursor-pointer font-extrabold text-[18px] tracking-wide uppercase"
+            className="w-full min-h-[64px] bg-[#004532] text-white rounded-xl px-5 flex items-center justify-center gap-3 shadow-md hover:bg-[#065f46] active:scale-[0.98] transition-all cursor-pointer font-extrabold text-[18px] tracking-wide uppercase"
           >
             <span className="material-symbols-outlined text-[32px] material-symbols-filled">
               check_circle

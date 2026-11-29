@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { LanguageCode } from "../types";
 import { TranslationCopy } from "../i18n";
+import { RIDEGO_IMAGES } from "../data/rideData";
+import { ImageWithFallback } from "./ImageWithFallback";
 
 export interface MedsScheduleViewProps {
   language: LanguageCode;
@@ -87,16 +89,16 @@ export function MedsScheduleView({
   ];
 
   return (
-    <div className="bg-surface text-on-surface min-h-screen flex flex-col font-sans">
+    <div className="meds-theme bg-surface text-on-surface min-h-screen flex flex-col font-sans">
       {/* Toast Notification */}
       {toastMessage && (
         <aside
           role="status"
           aria-live="polite"
-          className="fixed top-24 inset-x-4 z-50 max-w-md mx-auto bg-primary-container text-on-primary-container p-4 rounded-xl shadow-xl flex items-center justify-between gap-3 border border-primary-fixed-dim transition-all transform duration-300"
+          className="fixed top-24 inset-x-4 z-50 max-w-md mx-auto bg-[#004532] text-white p-4 rounded-xl shadow-xl flex items-center justify-between gap-3 border border-[#8bd6b7]/50 transition-all transform duration-300"
         >
           <div className="flex items-center gap-2">
-            <span className="material-symbols-outlined text-[24px] text-primary-fixed material-symbols-filled">
+            <span className="material-symbols-outlined text-[24px] text-[#97f5cc] material-symbols-filled">
               check_circle
             </span>
             <span className="text-[16px] font-bold">{toastMessage}</span>
@@ -104,34 +106,34 @@ export function MedsScheduleView({
           <button
             type="button"
             onClick={() => setToastMessage(null)}
-            className="text-on-primary-container hover:text-white"
+            className="text-white/80 hover:text-white"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </aside>
       )}
 
-      {/* Top Header */}
-      <header className="fixed top-0 inset-x-0 z-40 bg-primary-container text-on-primary pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.06)]">
-        <div className="h-20 px-4 flex items-center justify-between gap-2 max-w-xl mx-auto">
+      {/* Top Header - Consistent Medical Green Across All 3 Meds Pages */}
+      <header className="fixed top-0 inset-x-0 z-40 bg-[#004532] text-white pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.06)]">
+        <div className="h-20 px-4 flex items-center justify-between gap-2 max-w-xl mx-auto w-full">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={onBack}
               aria-label="Go back"
-              className="w-14 h-14 min-w-[56px] min-h-[56px] rounded-full flex items-center justify-center text-on-primary bg-primary hover:bg-tertiary transition-colors active:scale-95 cursor-pointer shadow-sm"
+              className="w-12 h-12 min-w-[48px] min-h-[48px] rounded-full flex items-center justify-center text-white bg-[#003828] hover:bg-[#00261b] transition-colors active:scale-95 cursor-pointer shadow-sm"
             >
-              <span className="material-symbols-outlined text-[28px]">arrow_back</span>
+              <span className="material-symbols-outlined text-[26px]">arrow_back</span>
             </button>
             <div className="flex flex-col min-w-0">
-              <span className="text-[22px] sm:text-[24px] font-extrabold tracking-tight text-on-primary truncate">
+              <span className="text-[20px] sm:text-[22px] font-extrabold tracking-tight text-white truncate leading-tight">
                 {language === "te"
                   ? "వాణిగో 💊 మందుల షెడ్యూల్"
                   : language === "hi"
                   ? "वाणीगो 💊 दवाइयाँ और देखभाल"
                   : "VaniGo 💊 Care & Meds"}
               </span>
-              <span className="text-[14px] font-semibold text-on-primary-container truncate">
+              <span className="text-[13px] font-semibold text-[#8bd6b7] truncate leading-tight">
                 {language === "te"
                   ? "నేటి మందుల షెడ్యూల్"
                   : language === "hi"
@@ -143,17 +145,17 @@ export function MedsScheduleView({
 
           <div className="flex items-center gap-2 shrink-0">
             {/* Language Selector Pills */}
-            <div className="flex items-center bg-primary/40 rounded-full p-1 border border-primary-fixed/30">
+            <div className="flex items-center bg-[#003828] rounded-full p-0.5 border border-[#8bd6b7]/40">
               {langButtons.map((btn) => (
                 <button
                   key={btn.code}
                   type="button"
                   onClick={() => onLanguageChange(btn.code)}
                   aria-label={btn.aria}
-                  className={`min-w-[34px] h-[34px] px-2 rounded-full text-xs font-bold transition-all ${
+                  className={`min-w-[32px] h-[32px] px-2 rounded-full text-xs font-bold transition-all ${
                     language === btn.code
-                      ? "bg-primary-fixed text-on-primary-fixed shadow-xs"
-                      : "text-on-primary hover:bg-primary-fixed/20"
+                      ? "bg-[#97f5cc] text-[#002116] shadow-xs"
+                      : "text-white hover:bg-[#065f46]"
                   }`}
                 >
                   {btn.label}
@@ -161,23 +163,36 @@ export function MedsScheduleView({
               ))}
             </div>
 
-            <div className="w-11 h-11 rounded-full bg-primary flex items-center justify-center shrink-0 border-2 border-primary-fixed/40">
-              <span className="material-symbols-outlined text-on-primary text-[22px]">person</span>
+            <div className="hidden xs:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#a6f2d1] text-[#002116] border border-[#8bd6b6]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#004532] animate-pulse" />
+              <span className="text-[11px] uppercase tracking-wider font-extrabold">
+                {language === "te" ? "మందుల మోడ్" : language === "hi" ? "दवा मोड" : "MEDS MODE"}
+              </span>
+            </div>
+
+            <div className="w-10 h-10 rounded-full overflow-hidden shrink-0 ring-2 ring-[#97f5cc] ring-offset-2 ring-offset-[#004532] shadow-sm">
+              <ImageWithFallback
+                src={RIDEGO_IMAGES.profileAvatar}
+                alt="Dadaji's Profile"
+                className="w-full h-full object-cover"
+                fallbackIcon="person"
+                fallbackClassName="w-full h-full bg-[#003828] text-white flex items-center justify-center"
+              />
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area - pb-72 ensures 288px clearance above BottomNav */}
-      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 pb-72 space-y-4">
+      {/* Main Content Area - Clean pb-16 clearance, no overlapping bottom nav */}
+      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 pb-16 space-y-4">
         {/* Voice Active Heard Caption Card */}
         <section
           aria-live="polite"
           className="w-full bg-surface-container-low rounded-xl p-4 shadow-xs border border-outline-variant/30"
         >
           <div className="flex items-center justify-between gap-2 mb-2">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed">
-              <span className="w-2.5 h-2.5 rounded-full bg-primary animate-ping" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#a6f2d1] text-[#002116]">
+              <span className="w-2.5 h-2.5 rounded-full bg-[#004532] animate-ping" />
               <span className="text-xs font-extrabold tracking-wide uppercase">
                 {language === "te" ? "వాయిస్ యాక్టివ్" : language === "hi" ? "आवाज़ सक्रिय" : "Voice Active"}
               </span>
@@ -192,7 +207,7 @@ export function MedsScheduleView({
                   : "bg-surface-container-highest text-on-surface hover:bg-surface-dim"
               }`}
             >
-              <span className="material-symbols-outlined text-[18px] text-primary material-symbols-filled">
+              <span className="material-symbols-outlined text-[18px] text-[#004532] material-symbols-filled">
                 {isIntroSpeaking ? "stop" : "volume_up"}
               </span>
               <span>{isIntroSpeaking ? "Stop" : "Replay"}</span>
@@ -205,7 +220,7 @@ export function MedsScheduleView({
               ? "स्पष्ट सुना गया:"
               : "HEARD CLEARLY:"}
           </div>
-          <p className="text-[19px] sm:text-[20px] font-bold text-primary italic leading-snug">
+          <p className="text-[19px] sm:text-[20px] font-bold text-[#004532] italic leading-snug">
             {heardText}
           </p>
         </section>
@@ -234,7 +249,7 @@ export function MedsScheduleView({
             className="bg-surface-container-lowest rounded-2xl p-5 shadow-sm border border-outline-variant/40 flex flex-col gap-3 transition-shadow hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#065f46] text-white">
                 <span className="material-symbols-outlined text-[18px]">event_repeat</span>
                 <span className="text-xs font-extrabold uppercase tracking-wider">
                   {language === "te"
@@ -274,7 +289,7 @@ export function MedsScheduleView({
 
             <div className="flex flex-wrap gap-2 pt-1">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface text-[14px] font-semibold">
-                <span className="material-symbols-outlined text-[18px] text-primary material-symbols-filled">
+                <span className="material-symbols-outlined text-[18px] text-[#004532] material-symbols-filled">
                   verified
                 </span>
                 <span>
@@ -285,7 +300,7 @@ export function MedsScheduleView({
                     : "Apollo Pharmacy Verified"}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-[14px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#97f5cc] text-[#002115] text-[14px] font-semibold">
                 <span className="material-symbols-outlined text-[18px]">schedule</span>
                 <span>
                   {language === "te"
@@ -311,8 +326,8 @@ export function MedsScheduleView({
               aria-label="Refill BP Meds for 140 rupees"
               className={`w-full h-14 min-h-[56px] mt-1 rounded-xl flex items-center justify-between px-5 font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
                 confirmedMeds["bp"]
-                  ? "bg-tertiary text-on-tertiary opacity-90"
-                  : "bg-primary text-on-primary hover:bg-tertiary"
+                  ? "bg-[#065f46] text-white opacity-90"
+                  : "bg-[#004532] text-white hover:bg-[#065f46]"
               }`}
             >
               <span className="text-[17px] font-extrabold">
@@ -340,7 +355,7 @@ export function MedsScheduleView({
             className="bg-surface-container-lowest rounded-2xl p-5 shadow-sm border border-outline-variant/40 flex flex-col gap-3 transition-shadow hover:shadow-md"
           >
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-container text-on-primary">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#065f46] text-white">
                 <span className="material-symbols-outlined text-[18px]">event_repeat</span>
                 <span className="text-xs font-extrabold uppercase tracking-wider">
                   {language === "te"
@@ -380,7 +395,7 @@ export function MedsScheduleView({
 
             <div className="flex flex-wrap gap-2 pt-1">
               <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container text-on-surface text-[14px] font-semibold">
-                <span className="material-symbols-outlined text-[18px] text-primary material-symbols-filled">
+                <span className="material-symbols-outlined text-[18px] text-[#004532] material-symbols-filled">
                   verified
                 </span>
                 <span>
@@ -391,7 +406,7 @@ export function MedsScheduleView({
                     : "PharmEasy Verified"}
                 </span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed text-[14px] font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#97f5cc] text-[#002115] text-[14px] font-semibold">
                 <span className="material-symbols-outlined text-[18px]">schedule</span>
                 <span>
                   {language === "te"
@@ -417,8 +432,8 @@ export function MedsScheduleView({
               aria-label="Refill Sugar Meds for 110 rupees"
               className={`w-full h-14 min-h-[56px] mt-1 rounded-xl flex items-center justify-between px-5 font-bold shadow-sm transition-all active:scale-[0.98] cursor-pointer ${
                 confirmedMeds["sugar"]
-                  ? "bg-tertiary text-on-tertiary opacity-90"
-                  : "bg-primary text-on-primary hover:bg-tertiary"
+                  ? "bg-[#065f46] text-white opacity-90"
+                  : "bg-[#004532] text-white hover:bg-[#065f46]"
               }`}
             >
               <span className="text-[17px] font-extrabold">
@@ -443,7 +458,7 @@ export function MedsScheduleView({
 
         {/* Valid Doctor Prescription Aside */}
         <aside className="bg-surface-container-low rounded-xl p-4 shadow-xs flex items-start gap-3 border border-outline-variant/30 mt-2">
-          <span className="material-symbols-outlined text-[28px] text-primary shrink-0 material-symbols-filled">
+          <span className="material-symbols-outlined text-[28px] text-[#004532] shrink-0 material-symbols-filled">
             clinical_notes
           </span>
           <div className="flex flex-col min-w-0">
@@ -463,37 +478,6 @@ export function MedsScheduleView({
             </p>
           </div>
         </aside>
-
-        {/* Voice Ordering Assistance Callout */}
-        <div className="bg-surface-container rounded-xl p-3.5 flex items-center gap-3 border border-outline-variant/30 mt-2 shadow-xs">
-          <div className="w-10 h-10 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center shrink-0">
-            <span className="material-symbols-outlined text-[22px] material-symbols-filled">
-              {isListening ? "graphic_eq" : "mic"}
-            </span>
-          </div>
-          <div className="flex flex-col min-w-0">
-            <span className="text-[14px] font-bold text-on-surface truncate">
-              {isListening
-                ? language === "te"
-                  ? "వింటున్నాను... చెప్పండి “బీపీ మందులు” లేదా “షుగర్ మందులు”"
-                  : language === "hi"
-                  ? "सुन रहा हूँ... बोलिए “बीपी की दवा” या “शुगर की दवा”"
-                  : "Listening... Say “BP Meds” or “Sugar Meds”"
-                : language === "te"
-                ? "వాయిస్ ద్వారా ఆర్డర్ చేయడానికి క్రింది ఎరుపు మైక్ నొక్కండి"
-                : language === "hi"
-                ? "वॉइस से ऑर्डर करने के लिए नीचे लाल माइक दबाएँ"
-                : "Tap Red Speak Mic Below to Order by Voice"}
-            </span>
-            <span className="text-[12px] text-on-surface-variant font-medium truncate">
-              {language === "te"
-                ? "చెప్పండి: “తాతయ్య గారి బీపీ మందులు రీఫిల్ చేయండి”"
-                : language === "hi"
-                ? "बोलें: “दादाजी की बीपी की दवा रीफ़िल करो”"
-                : "Say: “Refill Dadaji’s blood pressure medicines”"}
-            </span>
-          </div>
-        </div>
       </main>
     </div>
   );

@@ -1602,18 +1602,6 @@ export default function App() {
           isSpeaking={isSpeaking}
           speakingKey={speakingKey}
         />
-        <BottomNav
-          activeTab={activeTab}
-          onSelectTab={(tab) => {
-            stopListeningImmediately();
-            setShowMedsSchedule(false);
-            setActiveTab(tab);
-          }}
-          onSpeakAction={handleSpeakTabAction}
-          isListening={isListening}
-          copy={copy}
-          language={language}
-        />
       </div>
     );
   }
@@ -1657,19 +1645,6 @@ export default function App() {
           medicineName={selectedMedsData?.name || "Telmisartan 40mg"}
           priceInr={selectedMedsData?.price || 140}
         />
-        <BottomNav
-          activeTab={activeTab}
-          onSelectTab={(tab) => {
-            stopListeningImmediately();
-            setShowMedsConfirm(false);
-            setShowMedsSchedule(true);
-            setActiveTab(tab);
-          }}
-          onSpeakAction={handleSpeakTabAction}
-          isListening={isListening}
-          copy={copy}
-          language={language}
-        />
       </div>
     );
   }
@@ -1693,18 +1668,6 @@ export default function App() {
           speakingKey={speakingKey}
           selectedMedName={selectedMedsData?.name || "Telmisartan 40mg"}
           selectedPrice={selectedMedsData?.price || 140}
-        />
-        <BottomNav
-          activeTab={activeTab}
-          onSelectTab={(tab) => {
-            stopListeningImmediately();
-            setShowMedsRefill(false);
-            setActiveTab(tab);
-          }}
-          onSpeakAction={handleSpeakTabAction}
-          isListening={isListening}
-          copy={copy}
-          language={language}
         />
       </div>
     );

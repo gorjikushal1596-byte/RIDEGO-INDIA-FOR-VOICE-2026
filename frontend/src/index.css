@@ -56,6 +56,31 @@
   --color-on-error-container: #93000a;
 }
 
+.meds-theme {
+  --color-primary: #004532;
+  --color-primary-container: #065f46;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #8bd6b7;
+  --color-primary-fixed: #a6f2d1;
+  --color-primary-fixed-dim: #8bd6b6;
+  --color-on-primary-fixed: #002116;
+  --color-on-primary-fixed-variant: #00513b;
+  --color-tertiary: #004530;
+  --color-tertiary-container: #005f44;
+  --color-tertiary-fixed: #97f5cc;
+  --color-tertiary-fixed-dim: #7bd8b1;
+  --color-on-tertiary-fixed: #002115;
+}
+
+.meals-theme {
+  --color-primary: #c2410c;
+  --color-primary-container: #9a3412;
+  --color-on-primary: #ffffff;
+  --color-on-primary-container: #ffdbd0;
+  --color-primary-fixed: #ffdbd0;
+  --color-primary-fixed-dim: #ffb599;
+}
+
 @layer base {
   html,
   body {
