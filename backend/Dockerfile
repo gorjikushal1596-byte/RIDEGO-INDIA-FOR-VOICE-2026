@@ -1,3 +1,13 @@
+# ==============================================================================
+# Single command to build and run the entire application (Frontend + Backend):
+#
+#   docker compose up --build
+#
+# Or to build and run this backend container standalone:
+#   docker build -t ugo-backend ./backend
+#   docker run -p 8000:8000 ugo-backend
+# ==============================================================================
+
 FROM python:3.11-slim
 
 WORKDIR /app

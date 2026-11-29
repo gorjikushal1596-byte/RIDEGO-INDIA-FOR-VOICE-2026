@@ -1,3 +1,13 @@
+# ==============================================================================
+# Single command to build and run the entire application (Frontend + Backend):
+#
+#   docker compose up --build
+#
+# Or to build and run this frontend container standalone:
+#   docker build -t ugo-frontend ./frontend
+#   docker run -p 3000:80 ugo-frontend
+# ==============================================================================
+
 FROM node:20-alpine AS builder
 
 WORKDIR /app
