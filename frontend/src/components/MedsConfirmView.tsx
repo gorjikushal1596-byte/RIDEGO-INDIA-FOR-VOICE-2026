@@ -179,7 +179,7 @@ export function MedsConfirmView({
       </header>
 
       {/* Main Container */}
-      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 space-y-4">
+      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 pb-72 space-y-4">
         {/* Progress Header */}
         <div className="w-full bg-surface-container-high rounded-xl p-3 shadow-xs">
           <div className="flex items-center justify-between gap-2">

@@ -48,7 +48,7 @@ export function AccountView({
   ];
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-8">
+    <div className="max-w-3xl mx-auto space-y-6 pb-64">
       <h1 className="text-[26px] font-bold text-on-surface">
         {copy.accountTitle}
       </h1>

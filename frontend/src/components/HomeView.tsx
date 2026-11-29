@@ -136,7 +136,7 @@ export function HomeView({
   const isCaptionSpeaking = isSpeaking && speakingKey === "home-caption";
 
   return (
-    <div className="flex flex-col w-full pb-8 space-y-5">
+    <div className="flex flex-col w-full pb-64 space-y-5">
       {activeRide && (
         <ActiveRideBanner
           ride={activeRide}

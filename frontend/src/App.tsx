@@ -1721,7 +1721,7 @@ export default function App() {
         onDomainChange={handleDomainChange}
       />
 
-      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-24 pb-36 bg-surface">
+      <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-24 pb-72 bg-surface">
         {activeTab === "travel-home" && (
           <HomeView
             language={language}

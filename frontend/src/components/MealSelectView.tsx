@@ -225,7 +225,7 @@ export function MealSelectView({
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto pt-24 pb-safe px-4 bg-surface">
-        <div className="flex flex-col w-full pb-12 space-y-4">
+        <div className="flex flex-col w-full pb-72 space-y-4">
           {/* Live Voice Transcript & Assistant Status Card */}
           <section
             className="w-full bg-surface-container-lowest rounded-xl p-4 shadow-[0_4px_0_0_#431407] relative overflow-hidden"

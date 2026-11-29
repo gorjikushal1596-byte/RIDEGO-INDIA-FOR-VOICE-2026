@@ -167,7 +167,7 @@ export function LiveMealTrackerView({
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto pt-24 pb-safe px-4 bg-surface">
-        <div className="flex flex-col w-full pb-8 space-y-4">
+        <div className="flex flex-col w-full pb-72 space-y-4">
           {/* Top Audio & Confirmation Announcement Banner */}
           <section className="bg-[#065F46] text-surface-container-lowest rounded-xl p-5 shadow-md flex flex-col space-y-3 border-2 border-[#043e2e]">
             <div className="flex items-center justify-between">

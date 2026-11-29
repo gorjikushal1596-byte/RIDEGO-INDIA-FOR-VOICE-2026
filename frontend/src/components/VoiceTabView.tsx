@@ -50,7 +50,7 @@ export function VoiceTabView({
   const isReplySpeaking = isSpeaking && speakingKey === "assistant-reply";
 
   return (
-    <div className="max-w-2xl mx-auto space-y-5 pb-8">
+    <div className="max-w-2xl mx-auto space-y-5 pb-64">
       <section className="bg-surface-container-lowest rounded-2xl p-6 shadow-md space-y-5 text-center">
         <div className="flex items-center justify-center gap-2">
           <span

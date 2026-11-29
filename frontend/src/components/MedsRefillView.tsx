@@ -188,7 +188,7 @@ export function MedsRefillView({
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto px-4 pt-24 pb-safe bg-surface">
-        <div className="flex flex-col w-full pb-36 space-y-4">
+        <div className="flex flex-col w-full pb-72 space-y-4">
           {/* Top Success Confirmation Banner */}
           <section className="bg-primary-container text-on-primary p-4 rounded-xl shadow-md border-2 border-primary">
             <div className="flex items-center justify-between gap-2 mb-2">
@@ -595,54 +595,54 @@ export function MedsRefillView({
               </div>
             </div>
           </section>
+
+          {/* Pharmacist Voice Interaction Callout */}
+          <section className="bg-surface-container rounded-xl p-4 flex flex-col items-center border border-outline-variant/30 shadow-sm mt-2">
+            <div className="w-full flex flex-col items-center">
+              {/* Coral Crimson Mic Button */}
+              <button
+                type="button"
+                id="floatingVoiceTrigger"
+                onClick={handleMicQuestion}
+                aria-label="Tap to speak or track"
+                aria-pressed={isListening}
+                className="w-16 h-16 min-w-[64px] min-h-[64px] rounded-full bg-secondary-container hover:bg-secondary text-on-secondary-container shadow-lg flex items-center justify-center active:scale-95 transition-transform mb-2 relative cursor-pointer"
+              >
+                {isListening && (
+                  <span
+                    className="absolute inset-0 rounded-full bg-secondary-container/40 animate-ping"
+                    id="voicePulseRing"
+                  />
+                )}
+                <span className="material-symbols-outlined text-[32px] relative z-10 material-symbols-filled">
+                  {isListening ? "stop" : "mic"}
+                </span>
+              </button>
+              <span className="text-[16px] text-on-surface text-center font-extrabold tracking-wide uppercase">
+                {language === "te"
+                  ? "ఫార్మసిస్ట్‌ను అడగండి లేదా ఆర్డర్ ట్రాక్ చేయండి"
+                  : language === "hi"
+                  ? "फार्मासिस्ट से पूछें या ऑर्डर ट्रैक करें"
+                  : "Tap to Ask Pharmacist or Track Order"}
+              </span>
+              <span
+                className={`text-[14px] mt-0.5 font-bold ${
+                  voiceQueryStatus ? "text-secondary animate-pulse" : "text-on-surface-variant"
+                }`}
+                id="voiceStatusHint"
+              >
+                {voiceQueryStatus
+                  ? voiceQueryStatus
+                  : language === "te"
+                  ? "చెప్పండి: “రాజేష్ ఇప్పుడు ఎక్కడ ఉన్నాడు?”"
+                  : language === "hi"
+                  ? "बोलें: “राजेश अभी कहाँ हैं?”"
+                  : "Say: “Where is Rajesh now?”"}
+              </span>
+            </div>
+          </section>
         </div>
       </main>
-
-      {/* Bottom Voice Dock (Fixed over safe-area) */}
-      <aside className="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md px-4 pt-3 pb-safe flex flex-col items-center border-t border-outline-variant/30 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
-        <div className="w-full max-w-xl mx-auto flex flex-col items-center">
-          {/* 80px Coral Crimson Mic Button */}
-          <button
-            type="button"
-            id="floatingVoiceTrigger"
-            onClick={handleMicQuestion}
-            aria-label="Tap to speak or track"
-            aria-pressed={isListening}
-            className="w-20 h-20 min-w-[80px] min-h-[80px] rounded-full bg-secondary-container hover:bg-secondary text-on-secondary-container shadow-xl flex items-center justify-center active:scale-95 transition-transform mb-2 relative cursor-pointer"
-          >
-            {isListening && (
-              <span
-                className="absolute inset-0 rounded-full bg-secondary-container/40 animate-ping"
-                id="voicePulseRing"
-              />
-            )}
-            <span className="material-symbols-outlined text-[36px] relative z-10 material-symbols-filled">
-              {isListening ? "stop" : "mic"}
-            </span>
-          </button>
-          <span className="text-[16px] sm:text-[17px] text-on-surface text-center font-extrabold tracking-wide uppercase">
-            {language === "te"
-              ? "ఫార్మసిస్ట్‌ను అడగండి లేదా ఆర్డర్ ట్రాక్ చేయండి"
-              : language === "hi"
-              ? "फार्मासिस्ट से पूछें या ऑर्डर ट्रैक करें"
-              : "Tap to Ask Pharmacist or Track Order"}
-          </span>
-          <span
-            className={`text-[14px] mt-0.5 font-bold ${
-              voiceQueryStatus ? "text-secondary animate-pulse" : "text-on-surface-variant"
-            }`}
-            id="voiceStatusHint"
-          >
-            {voiceQueryStatus
-              ? voiceQueryStatus
-              : language === "te"
-              ? "చెప్పండి: “రాజేష్ ఇప్పుడు ఎక్కడ ఉన్నాడు?”"
-              : language === "hi"
-              ? "बोलें: “राजेश अभी कहाँ हैं?”"
-              : "Say: “Where is Rajesh now?”"}
-          </span>
-        </div>
-      </aside>
     </div>
   );
 }

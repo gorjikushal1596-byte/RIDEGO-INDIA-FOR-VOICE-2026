@@ -187,7 +187,7 @@ export function MealConfirmView({
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col relative w-full max-w-xl mx-auto pt-24 pb-safe px-4 bg-surface">
-        <div className="flex flex-col w-full pb-8 space-y-4">
+        <div className="flex flex-col w-full pb-72 space-y-4">
           {/* Step Status Indicator */}
           <div className="flex items-center justify-between px-1">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">

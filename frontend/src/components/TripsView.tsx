@@ -38,7 +38,7 @@ export function TripsView({
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6 pb-8">
+    <div className="max-w-4xl mx-auto space-y-6 pb-64">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[26px] font-bold text-on-surface">
           {copy.tripsTitle}

@@ -87,7 +87,7 @@ export function MedsScheduleView({
   ];
 
   return (
-    <div className="bg-surface text-on-surface min-h-screen flex flex-col font-sans pb-32">
+    <div className="bg-surface text-on-surface min-h-screen flex flex-col font-sans">
       {/* Toast Notification */}
       {toastMessage && (
         <aside
@@ -168,8 +168,8 @@ export function MedsScheduleView({
         </div>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 space-y-4">
+      {/* Main Content Area - pb-72 ensures 288px clearance above BottomNav */}
+      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 pb-72 space-y-4">
         {/* Voice Active Heard Caption Card */}
         <section
           aria-live="polite"
@@ -463,57 +463,38 @@ export function MedsScheduleView({
             </p>
           </div>
         </aside>
-      </main>
 
-      {/* Floating Bottom Voice Dock */}
-      <footer className="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-md px-4 pt-3 pb-safe flex flex-col items-center border-t border-outline-variant/30 shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
-        <div className="w-full max-w-xl mx-auto flex flex-col items-center">
-          <button
-            type="button"
-            id="mic-button"
-            onClick={onToggleListening}
-            aria-label="Tap to speak medicine refill request"
-            aria-pressed={isListening}
-            className={`w-20 h-20 min-w-[80px] min-h-[80px] rounded-full text-on-secondary shadow-xl flex items-center justify-center active:scale-95 transition-transform mb-2 relative cursor-pointer ${
-              isListening
-                ? "bg-secondary ring-4 ring-secondary-fixed animate-pulse"
-                : "bg-secondary-container hover:bg-secondary"
-            }`}
-          >
-            {isListening && (
-              <span
-                className="absolute inset-0 rounded-full bg-secondary-container/40 animate-ping pointer-events-none"
-              />
-            )}
-            <span
-              id="mic-icon"
-              className="material-symbols-outlined text-[38px] relative z-10 material-symbols-filled"
-            >
+        {/* Voice Ordering Assistance Callout */}
+        <div className="bg-surface-container rounded-xl p-3.5 flex items-center gap-3 border border-outline-variant/30 mt-2 shadow-xs">
+          <div className="w-10 h-10 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[22px] material-symbols-filled">
               {isListening ? "graphic_eq" : "mic"}
             </span>
-          </button>
-          <span className="text-[16px] text-on-surface text-center font-extrabold uppercase tracking-wide">
-            {isListening
-              ? language === "te"
-                ? "వింటున్నాను... చెప్పండి “బీపీ మందులు” లేదా “షుగర్ మందులు”"
+          </div>
+          <div className="flex flex-col min-w-0">
+            <span className="text-[14px] font-bold text-on-surface truncate">
+              {isListening
+                ? language === "te"
+                  ? "వింటున్నాను... చెప్పండి “బీపీ మందులు” లేదా “షుగర్ మందులు”"
+                  : language === "hi"
+                  ? "सुन रहा हूँ... बोलिए “बीपी की दवा” या “शुगर की दवा”"
+                  : "Listening... Say “BP Meds” or “Sugar Meds”"
+                : language === "te"
+                ? "వాయిస్ ద్వారా ఆర్డర్ చేయడానికి క్రింది ఎరుపు మైక్ నొక్కండి"
                 : language === "hi"
-                ? "सुन रहा हूँ... बोलिए “बीपी की दवा” या “शुगर की दवा”"
-                : "Listening... Say “BP Meds” or “Sugar Meds”"
-              : language === "te"
-              ? "మందుల పేరు చెప్పడానికి మైక్ నొక్కండి"
-              : language === "hi"
-              ? "दवाई का नाम बोलने के लिए माइक दबाएँ"
-              : "Tap Mic to Speak Medicine Name"}
-          </span>
-          <span className="text-[13px] text-on-surface-variant font-semibold mt-0.5">
-            {language === "te"
-              ? "చెప్పండి: “తాతయ్య గారి బీపీ మందులు రీఫిల్ చేయండి”"
-              : language === "hi"
-              ? "बोलें: “दादाजी की बीपी की दवा रीफ़िल करो”"
-              : "Say: “Refill Dadaji’s blood pressure medicines”"}
-          </span>
+                ? "वॉइस से ऑर्डर करने के लिए नीचे लाल माइक दबाएँ"
+                : "Tap Red Speak Mic Below to Order by Voice"}
+            </span>
+            <span className="text-[12px] text-on-surface-variant font-medium truncate">
+              {language === "te"
+                ? "చెప్పండి: “తాతయ్య గారి బీపీ మందులు రీఫిల్ చేయండి”"
+                : language === "hi"
+                ? "बोलें: “दादाजी की बीपी की दवा रीफ़िल करो”"
+                : "Say: “Refill Dadaji’s blood pressure medicines”"}
+            </span>
+          </div>
         </div>
-      </footer>
+      </main>
     </div>
   );
 }
