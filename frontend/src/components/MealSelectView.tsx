@@ -1,26 +1,9 @@
 import { useState } from "react";
-import { LanguageCode } from "../types";
+import { LanguageCode, MealOption } from "../types";
 import { TranslationCopy } from "../i18n";
 import { ImageWithFallback } from "./ImageWithFallback";
 
-interface MealOption {
-  id: string;
-  nameEn: string;
-  nameTe: string;
-  nameHi: string;
-  restaurantEn: string;
-  restaurantTe: string;
-  restaurantHi: string;
-  priceInr: number;
-  deliveryMins: number;
-  imageUrl: string;
-  emoji: string;
-  tagsEn: string[];
-  tagsTe: string[];
-  tagsHi: string[];
-}
-
-const MEAL_OPTIONS: MealOption[] = [
+export const MEAL_OPTIONS: MealOption[] = [
   {
     id: "veg-thali",
     nameEn: "Classic Veg Thali",
@@ -81,6 +64,7 @@ interface MealSelectViewProps {
   onLanguageChange: (lang: LanguageCode) => void;
   onBack: () => void;
   onToggleListening: () => void;
+  onSelectMeal?: (meal: MealOption) => void;
   onToggleSpeech?: (text: string, key?: string) => void;
   isSpeaking?: boolean;
   speakingKey?: string | null;
@@ -93,6 +77,7 @@ export function MealSelectView({
   onLanguageChange,
   onBack,
   onToggleListening,
+  onSelectMeal,
   onToggleSpeech,
   isSpeaking = false,
   speakingKey = null,
@@ -124,6 +109,11 @@ export function MealSelectView({
   };
 
   const handleOrderMeal = (meal: MealOption) => {
+    if (onSelectMeal) {
+      onSelectMeal(meal);
+      return;
+    }
+
     const mealName =
       language === "te"
         ? meal.nameTe

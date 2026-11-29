@@ -38,7 +38,9 @@ import { AccountView } from "./components/AccountView";
 import { RideConfirmView } from "./components/RideConfirmView";
 import { RideSelectView } from "./components/RideSelectView";
 import { LiveTripTrackerView } from "./components/LiveTripTrackerView";
-import { MealSelectView } from "./components/MealSelectView";
+import { MealSelectView, MEAL_OPTIONS } from "./components/MealSelectView";
+import { MealConfirmView } from "./components/MealConfirmView";
+import { MealOption } from "./types";
 
 const STORAGE_KEYS = {
   lang: "ridego_language",
@@ -156,6 +158,7 @@ export default function App() {
   const [activeRide, setActiveRide] = useState<ActiveRide | null>(null);
   const [showLiveTracker, setShowLiveTracker] = useState(false);
   const [showMealSelection, setShowMealSelection] = useState(false);
+  const [selectedMeal, setSelectedMeal] = useState<MealOption | null>(null);
 
   const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
@@ -597,6 +600,65 @@ export default function App() {
 
     if (showMealSelection) {
       const lower = spoken.toLowerCase();
+
+      // If user is on Voice Confirmation screen, evaluate approval "Yes" or "No"
+      if (selectedMeal) {
+        const isYes =
+          /\b(yes|yeah|yep|correct|confirm|order|proceed|haan|ha|avunu|sare|ok|okay)\b/i.test(
+            lower
+          ) ||
+          /(అవును|సరే|సరైనదే|ఓకే|ఆర్డర్|నిర్ధారించండి|ఖరారు|हाँ|हां|जी|सही|ठीक|ऑर्डर|कन्फर्म)/.test(
+            spoken
+          );
+        const isNo =
+          /\b(no|nope|cancel|wrong|change|nahi|nahin|kaadu|kadu|vaddu)\b/i.test(
+            lower
+          ) ||
+          /(కాదు|వద్దు|రద్దు|తప్పు|మార్చండి|नहीं|नही|ना|मत|गलत|रद्द|बदलो)/.test(
+            spoken
+          );
+
+        if (isYes) {
+          const mealName =
+            language === "te"
+              ? selectedMeal.nameTe
+              : language === "hi"
+              ? selectedMeal.nameHi
+              : selectedMeal.nameEn;
+          const confirmMsg =
+            language === "te"
+              ? `మీ భోజనం ఆర్డర్ ఖరారైంది! ${selectedMeal.restaurantTe} నుండి వేడి వేడి ${mealName} దాదాపు ${selectedMeal.deliveryMins} నిమిషాల్లో మీ ఇంటికి వస్తుంది. మొత్తం ${selectedMeal.priceInr} రూపాయలు.`
+              : language === "hi"
+              ? `आपका भोजन ऑर्डर स्वीकृत हो गया है! ${selectedMeal.restaurantHi} से गरमा-गरम ${mealName} लगभग ${selectedMeal.deliveryMins} मिनट में आपके घर पहुँचेगा। कुल ${selectedMeal.priceInr} रुपये।`
+              : `Your food order is confirmed! Fresh ${selectedMeal.nameEn} from ${selectedMeal.restaurantEn} will arrive in ${selectedMeal.deliveryMins} minutes. Total is ${selectedMeal.priceInr} rupees.`;
+
+          setLiveCaption(`“${confirmMsg}”`);
+          handleToggleSpeech(confirmMsg, "meal-order-success");
+          setIsProcessingVoice(false);
+          setTimeout(() => {
+            setShowMealSelection(false);
+            setSelectedMeal(null);
+            setActiveTab("travel-home");
+          }, 3500);
+          return;
+        }
+
+        if (isNo) {
+          setSelectedMeal(null);
+          setIsProcessingVoice(false);
+          const cancelMsg =
+            language === "te"
+              ? "వంటకం ఎంపిక రద్దు చేయబడింది. వేరొక వంటకం ఎంచుకోండి."
+              : language === "hi"
+              ? "व्यंजन चयन रद्द किया गया। कृपया दूसरा व्यंजन चुनें।"
+              : "Dish selection cancelled. Please choose another meal option below.";
+          setLiveCaption(`“${cancelMsg}”`);
+          handleToggleSpeech(cancelMsg, "meal-dish-cancelled");
+          return;
+        }
+      }
+
+      // If user is on Meal Selection screen, detect dish and advance to Confirmation
       const isThali =
         lower.includes("thali") ||
         spoken.includes("తాలి") ||
@@ -617,23 +679,12 @@ export default function App() {
         spoken.includes("मूँग");
 
       if (isThali || isCurdRice || isKhichdi) {
-        const dishName = isThali
-          ? (language === "te" ? "క్లాసిక్ వెజ్ తాలి" : language === "hi" ? "क्लासिक वेज थाली" : "Classic Veg Thali")
+        const dish = isThali
+          ? MEAL_OPTIONS[0]
           : isCurdRice
-          ? (language === "te" ? "ఇంటి శైలి పెరుగు అన్నం" : language === "hi" ? "घर जैसा दही चावल" : "Home-Style Curd Rice")
-          : (language === "te" ? "పెసరపప్పు ఖిచ్డీ" : language === "hi" ? "मूँग दाल खिचड़ी" : "Moong Dal Khichdi");
-        const price = isThali ? 140 : isCurdRice ? 90 : 110;
-        const eta = isThali ? 25 : 20;
-
-        const confirmMsg =
-          language === "te"
-            ? `${dishName} ఆర్డర్ చేయబడింది! ధర ${price} రూపాయలు. ${eta} నిమిషాల్లో వేడిగా వస్తుంది.`
-            : language === "hi"
-            ? `${dishName} का ऑर्डर हो गया! कीमत ${price} रुपये है। ${eta} मिनट में गरमा-गरम पहुँचेगा।`
-            : `Order confirmed for ${dishName}! Total is ${price} rupees. Delivery in about ${eta} minutes.`;
-
-        setLiveCaption(`“${confirmMsg}”`);
-        handleToggleSpeech(confirmMsg, "meal-ordered-voice");
+          ? MEAL_OPTIONS[1]
+          : MEAL_OPTIONS[2];
+        setSelectedMeal(dish);
         setIsProcessingVoice(false);
         return;
       }
@@ -1063,6 +1114,37 @@ export default function App() {
   }
 
   if (showMealSelection) {
+    if (selectedMeal) {
+      return (
+        <MealConfirmView
+          meal={selectedMeal}
+          language={language}
+          copy={copy}
+          isListening={isListening}
+          onLanguageChange={handleLanguageChange}
+          onBack={() => {
+            stopListeningImmediately();
+            setSelectedMeal(null);
+          }}
+          onChangeDish={() => {
+            stopListeningImmediately();
+            setSelectedMeal(null);
+          }}
+          onConfirmOrder={() => {
+            setTimeout(() => {
+              setShowMealSelection(false);
+              setSelectedMeal(null);
+              setActiveTab("travel-home");
+            }, 3500);
+          }}
+          onToggleListening={() => handleToggleListening("normal")}
+          onToggleSpeech={handleToggleSpeech}
+          isSpeaking={isSpeaking}
+          speakingKey={speakingKey}
+        />
+      );
+    }
+
     return (
       <MealSelectView
         language={language}
@@ -1072,6 +1154,11 @@ export default function App() {
         onBack={() => {
           stopListeningImmediately();
           setShowMealSelection(false);
+          setSelectedMeal(null);
+        }}
+        onSelectMeal={(m) => {
+          stopListeningImmediately();
+          setSelectedMeal(m);
         }}
         onToggleListening={() => handleToggleListening("normal")}
         onToggleSpeech={handleToggleSpeech}

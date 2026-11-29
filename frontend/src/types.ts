@@ -96,6 +96,26 @@ export interface EmergencyContact {
   priority: "Primary" | "Medical" | "Family";
 }
 
+export interface MealOption {
+  id: string;
+  nameEn: string;
+  nameTe: string;
+  nameHi: string;
+  restaurantEn: string;
+  restaurantTe: string;
+  restaurantHi: string;
+  priceInr: number;
+  deliveryMins: number;
+  imageUrl: string;
+  emoji: string;
+  tagsEn: string[];
+  tagsTe: string[];
+  tagsHi: string[];
+  descriptionEn?: string;
+  descriptionTe?: string;
+  descriptionHi?: string;
+}
+
 export interface UserPreferences {
   speakerVolume: number;
   autoListen: boolean;
