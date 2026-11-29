@@ -25,6 +25,7 @@ import {
   subscribeSpeech,
   toggleSpeech,
   stopSpeaking,
+  playChime,
   WavAudioRecorder,
   transcribeAudioBlob,
 } from "./utils/speech";
@@ -174,6 +175,7 @@ export default function App() {
   const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
   const browserTranscriptRef = useRef<string>("");
+  const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const copy = TRANSLATIONS[language];
 
@@ -573,10 +575,19 @@ export default function App() {
     setMicLevel(0);
     browserTranscriptRef.current = "";
 
+    // Clear any pending silence commit timer
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+
     // Silence any ongoing speech so it doesn't get picked up by mic
     stopSpeaking();
 
-    // 1. Start browser audio recorder
+    // 1. Play immediate gentle start chime so user knows recording has started
+    playChime("start");
+
+    // 2. Start browser audio recorder
     try {
       if (!wavRecorderRef.current) {
         wavRecorderRef.current = new WavAudioRecorder();
@@ -605,7 +616,7 @@ export default function App() {
         : "“Listening... Please speak now (Tap mic again to finish)”"
     );
 
-    // 2. Also start Web Speech API if supported for real-time live captions
+    // 3. Also start Web Speech API if supported for real-time live captions
     try {
       const recognition = createSpeechRecognition(language);
       if (recognition) {
@@ -624,9 +635,15 @@ export default function App() {
           if (combined) {
             browserTranscriptRef.current = combined;
             setUserSpokenText(combined);
-            if (mode === "normal") {
-              setLiveCaption(`“${combined}”`);
+            setLiveCaption(`“${combined}”`);
+
+            // Debounced auto-commit: if user speaks and pauses for 1200ms, auto-process!
+            if (silenceTimerRef.current) {
+              clearTimeout(silenceTimerRef.current);
             }
+            silenceTimerRef.current = setTimeout(() => {
+              void stopListeningAndProcess(mode);
+            }, 1200);
           }
         };
 
@@ -637,6 +654,14 @@ export default function App() {
 
         recognition.onend = () => {
           recognitionRef.current = null;
+          // If browser finalized speech and we have transcript, auto-process immediately
+          if (browserTranscriptRef.current && browserTranscriptRef.current.trim()) {
+            if (silenceTimerRef.current) {
+              clearTimeout(silenceTimerRef.current);
+              silenceTimerRef.current = null;
+            }
+            void stopListeningAndProcess(mode);
+          }
         };
 
         recognitionRef.current = recognition;
@@ -649,13 +674,18 @@ export default function App() {
 
   /**
    * Stop Listening & Process:
-   * - Called when the user taps the mic button again!
+   * - Called when the user taps the mic button again, OR automatically after silence.
    * - Grabs browser transcript or recorded audio WAV blob.
    * - Sends to backend if needed and executes the booking intent.
    */
   const stopListeningAndProcess = async (
     mode: "normal" | "confirm" | "select" = "normal"
   ) => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
+
     setIsListening(false);
     setMicLevel(0);
     setIsProcessingVoice(true);
@@ -699,6 +729,7 @@ export default function App() {
     }
 
     if (!spoken) {
+      playChime("stop");
       setIsProcessingVoice(false);
       setLiveCaption(TRANSLATIONS[language].listeningPlaceholder);
       setVoiceError(
@@ -710,6 +741,8 @@ export default function App() {
       );
       return;
     }
+
+    playChime("success");
 
     // Always display what the user spoke visibly on screen
     setUserSpokenText(spoken);
@@ -1016,6 +1049,10 @@ export default function App() {
   };
 
   const stopListeningImmediately = () => {
+    if (silenceTimerRef.current) {
+      clearTimeout(silenceTimerRef.current);
+      silenceTimerRef.current = null;
+    }
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
@@ -1025,6 +1062,7 @@ export default function App() {
     if (wavRecorderRef.current) {
       wavRecorderRef.current.stop();
     }
+    playChime("stop");
     setIsListening(false);
     setIsProcessingVoice(false);
   };
@@ -1033,6 +1071,17 @@ export default function App() {
     // If speaking, cancel assistant voice so user can speak immediately
     if (isSpeaking) {
       stopSpeaking();
+    }
+
+    // If on a secondary tab (saved-trips, emergency, profile), switch to travel-home
+    // so the elder sees the live transcription, wave bars, and immediate feedback
+    if (
+      activeTab === "saved-trips" ||
+      activeTab === "senior-profile" ||
+      activeTab === "emergency-assistance" ||
+      activeTab === "voice-assistant-active"
+    ) {
+      setActiveTab("travel-home");
     }
 
     // Determine current contextual listening mode:
