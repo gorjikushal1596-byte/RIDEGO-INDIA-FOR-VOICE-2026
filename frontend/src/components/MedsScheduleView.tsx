@@ -20,11 +20,11 @@ export interface MedsScheduleViewProps {
 export function MedsScheduleView({
   language,
   copy: _copy,
-  isListening,
+  isListening: _isListening,
   onLanguageChange,
   onBack,
   onSelectRefill,
-  onToggleListening,
+  onToggleListening: _onToggleListening,
   onToggleSpeech,
   isSpeaking = false,
   speakingKey = null,

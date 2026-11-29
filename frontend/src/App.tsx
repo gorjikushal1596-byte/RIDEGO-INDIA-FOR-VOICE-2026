@@ -218,9 +218,6 @@ export default function App() {
     );
   };
 
-  const handleSpeak = (text: string) => {
-    handleToggleSpeech(text, text.slice(0, 30));
-  };
 
   /**
    * Multilingual Cab & Trip Details Announcer:

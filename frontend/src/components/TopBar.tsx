@@ -33,27 +33,6 @@ export function TopBar({
       ? "bg-[#c2410c] shadow-[0_4px_16px_rgba(194,65,12,0.25)]"
       : "bg-[#00236f] shadow-[0_4px_16px_rgba(0,35,111,0.25)]";
 
-  const domainSubTitle =
-    activeDomain === "CARE_MEDS"
-      ? language === "te"
-        ? "మందులు & ఆరోగ్యం"
-        : language === "hi"
-        ? "दवाइयाँ और देखभाल"
-        : "Elder Care & Meds"
-      : activeDomain === "MEALS"
-      ? language === "te"
-        ? "తాతయ్య భోజనం"
-        : language === "hi"
-        ? "दादाजी का भोजन"
-        : "Senior Mild Meals"
-      : copy.brandSubtitle;
-
-  const domainSubColor =
-    activeDomain === "CARE_MEDS"
-      ? "text-[#8bd6b7]"
-      : activeDomain === "MEALS"
-      ? "text-orange-200"
-      : "text-blue-200";
 
   const langContainerClass =
     activeDomain === "CARE_MEDS"

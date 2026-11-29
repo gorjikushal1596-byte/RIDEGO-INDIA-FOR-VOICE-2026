@@ -34,7 +34,7 @@ export function MedsConfirmView({
   isSpeaking = false,
   speakingKey = null,
   medicineId = "bp",
-  medicineName = "Telmisartan 40mg",
+  medicineName: _medicineName = "Telmisartan 40mg",
   priceInr = 140,
 }: MedsConfirmViewProps) {
   const isSugar = medicineId === "sugar";

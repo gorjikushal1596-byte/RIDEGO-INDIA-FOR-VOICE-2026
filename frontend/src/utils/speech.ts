@@ -6,6 +6,11 @@ let speechListeners: SpeechListener[] = [];
 let activeSpeakingKey: string | null = null;
 let activeUtterance: SpeechSynthesisUtterance | null = null;
 
+/** Retains utterance in memory to avoid Chromium GC cancellation */
+export function getActiveUtterance(): SpeechSynthesisUtterance | null {
+  return activeUtterance;
+}
+
 export function subscribeSpeech(listener: SpeechListener): () => void {
   speechListeners.push(listener);
   // Send initial state immediately
