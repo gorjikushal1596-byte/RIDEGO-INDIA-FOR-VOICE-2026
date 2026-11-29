@@ -13,6 +13,8 @@ interface MedsRefillViewProps {
   onToggleSpeech?: (text: string, key?: string) => void;
   isSpeaking?: boolean;
   speakingKey?: string | null;
+  selectedMedName?: string;
+  selectedPrice?: number;
 }
 
 export function MedsRefillView({
@@ -25,6 +27,8 @@ export function MedsRefillView({
   onToggleSpeech,
   isSpeaking = false,
   speakingKey = null,
+  selectedMedName = "Telmisartan 40mg",
+  selectedPrice = 140,
 }: MedsRefillViewProps) {
   const [sharedToast, setSharedToast] = useState(false);
   const [voiceQueryStatus, setVoiceQueryStatus] = useState<string | null>(null);
@@ -327,7 +331,7 @@ export function MedsRefillView({
               </div>
               <div className="flex flex-col min-w-0">
                 <h3 className="text-[20px] text-on-surface font-bold leading-tight truncate">
-                  1x Telmisartan 40mg
+                  1x {selectedMedName}
                 </h3>
                 <p className="text-[15px] text-on-surface-variant font-medium">
                   {language === "te"
@@ -339,10 +343,10 @@ export function MedsRefillView({
                 <div className="mt-1 flex items-center gap-2">
                   <span className="text-[13px] font-bold text-primary bg-primary-fixed/40 px-2 py-0.5 rounded">
                     {language === "te"
-                      ? "చెల్లించారు ₹140 (క్యాష్ ఆన్ డెలివరీ / UPI)"
+                      ? `చెల్లించారు ₹${selectedPrice} (క్యాష్ ఆన్ డెలివరీ / UPI)`
                       : language === "hi"
-                      ? "भुगतान ₹140 (कैश ऑन डिलीवरी / UPI)"
-                      : "Paid ₹140 (Cash on Delivery / UPI)"}
+                      ? `भुगतान ₹${selectedPrice} (कैश ऑन डिलीवरी / UPI)`
+                      : `Paid ₹${selectedPrice} (Cash on Delivery / UPI)`}
                   </span>
                 </div>
               </div>

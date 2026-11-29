@@ -42,6 +42,7 @@ import { MealSelectView, MEAL_OPTIONS } from "./components/MealSelectView";
 import { MealConfirmView } from "./components/MealConfirmView";
 import { LiveMealTrackerView } from "./components/LiveMealTrackerView";
 import { MedsRefillView } from "./components/MedsRefillView";
+import { MedsScheduleView } from "./components/MedsScheduleView";
 import { ActiveMealOrder, MealOption } from "./types";
 
 const STORAGE_KEYS = {
@@ -163,7 +164,9 @@ export default function App() {
   const [selectedMeal, setSelectedMeal] = useState<MealOption | null>(null);
   const [activeMealOrder, setActiveMealOrder] = useState<ActiveMealOrder | null>(null);
   const [showLiveMealTracker, setShowLiveMealTracker] = useState(false);
+  const [showMedsSchedule, setShowMedsSchedule] = useState(false);
   const [showMedsRefill, setShowMedsRefill] = useState(false);
+  const [selectedMedsData, setSelectedMedsData] = useState<{ id: string; name: string; price: number } | null>(null);
 
   const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
@@ -440,7 +443,8 @@ export default function App() {
         setPendingDraft(null);
         setShowLiveTracker(false);
         setShowMealSelection(false);
-        setShowMedsRefill(true);
+        setShowMedsRefill(false);
+        setShowMedsSchedule(true);
       }
     } catch (err) {
       const message =
@@ -721,6 +725,58 @@ export default function App() {
       }
     }
 
+    if (showMedsSchedule) {
+      const lower = spoken.toLowerCase();
+      const isBp =
+        lower.includes("bp") ||
+        lower.includes("blood") ||
+        lower.includes("pressure") ||
+        lower.includes("telmisartan") ||
+        spoken.includes("బీపీ") ||
+        spoken.includes("రక్తపోటు") ||
+        spoken.includes("बीपी");
+      const isSugar =
+        lower.includes("sugar") ||
+        lower.includes("metformin") ||
+        lower.includes("diabetes") ||
+        spoken.includes("షుగర్") ||
+        spoken.includes("డయాబెటిస్") ||
+        spoken.includes("शुगर") ||
+        spoken.includes("मधुमेह");
+
+      if (isBp) {
+        setSelectedMedsData({ id: "bp", name: "BP Meds (Telmisartan 40mg)", price: 140 });
+        setShowMedsSchedule(false);
+        setShowMedsRefill(true);
+        setIsProcessingVoice(false);
+        const confirmMsg =
+          language === "te"
+            ? "టెల్మిసార్టన్ బీపీ మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! డెలివరీ రేపు ఉదయం 11:00 గంటలకు చేరుకుంటుంది."
+            : language === "hi"
+            ? "टेलमिसार्टन बीपी दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! कल सुबह 11:00 बजे पहुँचेगा।"
+            : "Telmisartan BP meds refill confirmed! Delivery scheduled for tomorrow at 11:00 AM.";
+        setLiveCaption(`“${confirmMsg}”`);
+        handleToggleSpeech(confirmMsg, "meds-audio-update");
+        return;
+      }
+
+      if (isSugar) {
+        setSelectedMedsData({ id: "sugar", name: "Sugar Meds (Metformin 500mg)", price: 110 });
+        setShowMedsSchedule(false);
+        setShowMedsRefill(true);
+        setIsProcessingVoice(false);
+        const confirmMsg =
+          language === "te"
+            ? "మెట్‌ఫార్మిన్ షుగర్ మందుల రీఫిల్ ఆర్డర్ ఖరారైంది! డెలివరీ రేపు మధ్యాహ్నం 2:00 గంటలకు చేరుకుంటుంది."
+            : language === "hi"
+            ? "मेटफॉर्मिन शुगर दवा का रीफ़िल ऑर्डर स्वीकृत हो गया है! कल दोपहर 2:00 बजे पहुँचेगा।"
+            : "Metformin sugar meds refill confirmed! Delivery scheduled for tomorrow at 2:00 PM.";
+        setLiveCaption(`“${confirmMsg}”`);
+        handleToggleSpeech(confirmMsg, "meds-audio-update");
+        return;
+      }
+    }
+
     // Process spoken response based on current view mode
     if (mode === "confirm" && pendingDraft) {
       const lower = spoken.toLowerCase();
@@ -823,8 +879,8 @@ export default function App() {
   };
 
   const handleSpeakTabAction = () => {
-    // If currently viewing meal selection or meds refill, mic button records voice query
-    if (showMealSelection || showMedsRefill) {
+    // If currently viewing meal selection, meds schedule, or meds refill, mic button records voice query
+    if (showMealSelection || showMedsSchedule || showMedsRefill) {
       handleToggleListening("normal");
       return;
     }
@@ -1254,6 +1310,31 @@ export default function App() {
     );
   }
 
+  if (showMedsSchedule) {
+    return (
+      <MedsScheduleView
+        language={language}
+        copy={copy}
+        isListening={isListening}
+        onLanguageChange={handleLanguageChange}
+        onBack={() => {
+          stopListeningImmediately();
+          setShowMedsSchedule(false);
+          setActiveTab("travel-home");
+        }}
+        onSelectRefill={(id, name, price) => {
+          setSelectedMedsData({ id, name, price });
+          setShowMedsSchedule(false);
+          setShowMedsRefill(true);
+        }}
+        onToggleListening={() => handleToggleListening("normal")}
+        onToggleSpeech={handleToggleSpeech}
+        isSpeaking={isSpeaking}
+        speakingKey={speakingKey}
+      />
+    );
+  }
+
   if (showMedsRefill) {
     return (
       <MedsRefillView
@@ -1264,12 +1345,14 @@ export default function App() {
         onBack={() => {
           stopListeningImmediately();
           setShowMedsRefill(false);
-          setActiveTab("travel-home");
+          setShowMedsSchedule(true);
         }}
         onToggleListening={() => handleToggleListening("normal")}
         onToggleSpeech={handleToggleSpeech}
         isSpeaking={isSpeaking}
         speakingKey={speakingKey}
+        selectedMedName={selectedMedsData?.name || "Telmisartan 40mg"}
+        selectedPrice={selectedMedsData?.price || 140}
       />
     );
   }
@@ -1341,7 +1424,7 @@ export default function App() {
             onOpenTracker={() => setShowLiveTracker(true)}
             onOpenMeals={() => setShowMealSelection(true)}
             onOpenMealTracker={() => setShowLiveMealTracker(true)}
-            onOpenMeds={() => setShowMedsRefill(true)}
+            onOpenMeds={() => setShowMedsSchedule(true)}
             onToggleSpeech={handleToggleSpeech}
             isSpeaking={isSpeaking}
             speakingKey={speakingKey}
