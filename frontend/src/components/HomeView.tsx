@@ -11,6 +11,7 @@ const QUICK_SUGGESTIONS: Record<
 > = {
   te: [
     { emoji: "🏥", label: "అపోలో హాస్పిటల్", text: "నాకు అపోలో హాస్పిటల్ కి వెళ్ళాలి" },
+    { emoji: "🍲", label: "తాతయ్య భోజనం", text: "తాతయ్య కోసం మృదువైన భోజనం మెనూ చూపించు" },
     { emoji: "🛺", label: "తక్కువ ధరలో ఆటో", text: "నాకు తక్కువ ధరలో ఆటో కావాలి" },
     { emoji: "🚂", label: "సికింద్రాబాద్ స్టేషన్", text: "సికింద్రాబాద్ రైల్వే స్టేషన్ కి తీసుకెళ్ళు" },
     { emoji: "🛕", label: "బిర్లా మందిర్", text: "బిర్లా మందిర్ కి వెళ్ళాలి" },
@@ -18,6 +19,7 @@ const QUICK_SUGGESTIONS: Record<
   ],
   hi: [
     { emoji: "🏥", label: "अपोलो अस्पताल", text: "मुझे अपोलो अस्पताल जाना है" },
+    { emoji: "🍲", label: "दादाजी का भोजन", text: "दादाजी के लिए हल्का भोजन मेनू दिखाओ" },
     { emoji: "🛺", label: "सस्ती ऑटो", text: "मुझे सस्ती ऑटो चाहिए" },
     { emoji: "🚂", label: "रेलवे स्टेशन", text: "सिकंदराबाद रेलवे स्टेशन ले चलो" },
     { emoji: "🛕", label: "बिड़ला मंदिर", text: "बिड़ला मंदिर जाना है" },
@@ -25,6 +27,7 @@ const QUICK_SUGGESTIONS: Record<
   ],
   en: [
     { emoji: "🏥", label: "Apollo Hospital", text: "Take me to Apollo Hospital" },
+    { emoji: "🍲", label: "Dadaji Meals", text: "Show mild meal options for Dadaji" },
     { emoji: "🛺", label: "Cheap Auto", text: "I want a cheap auto rickshaw" },
     { emoji: "🚂", label: "Railway Station", text: "Take me to Secunderabad Railway Station" },
     { emoji: "🛕", label: "Birla Mandir", text: "Take me to Birla Mandir" },
@@ -56,6 +59,7 @@ interface HomeViewProps {
   onCancelRide: () => void;
   onSpeakRideStatus: () => void;
   onOpenTracker: () => void;
+  onOpenMeals?: () => void;
   onToggleSpeech?: (text: string, key?: string) => void;
   isSpeaking?: boolean;
   speakingKey?: string | null;
@@ -85,6 +89,7 @@ export function HomeView({
   onCancelRide,
   onSpeakRideStatus,
   onOpenTracker,
+  onOpenMeals,
   onToggleSpeech,
   isSpeaking = false,
   speakingKey = null,
@@ -443,6 +448,79 @@ export function HomeView({
             </button>
           </form>
         )}
+      </section>
+
+      {/* Senior Comfort Meals Quick Card */}
+      <section
+        className="w-full bg-surface-container-lowest rounded-xl p-4 shadow-sm flex items-center justify-between gap-3 border-2 border-primary/20 hover:border-primary transition-all cursor-pointer group"
+        onClick={onOpenMeals}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onOpenMeals?.();
+          }
+        }}
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-12 h-12 rounded-xl bg-primary-fixed text-primary flex items-center justify-center shrink-0">
+            <span className="material-symbols-outlined text-[32px] material-symbols-filled">
+              restaurant
+            </span>
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <h2 className="text-[20px] font-bold text-on-surface truncate">
+                {currentLang === "te"
+                  ? "తాతయ్య భోజనం (Senior Meals)"
+                  : currentLang === "hi"
+                  ? "दादाजी का भोजन (Senior Meals)"
+                  : "Dadaji Comfort Meals"}
+              </h2>
+              <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-[#065F46]/10 text-[#065F46]">
+                100% Veg
+              </span>
+            </div>
+            <p className="text-[15px] font-semibold text-on-surface-variant truncate">
+              {currentLang === "te"
+                ? "మృదువైన తాలి, పెరుగు అన్నం, పెసరపప్పు ఖిచ్డీ"
+                : currentLang === "hi"
+                ? "नरम वेज थाली, दही चावल, मूँग दाल खिचड़ी"
+                : "Mild Veg Thali, Curd Rice, Moong Dal Khichdi"}
+            </p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const mealsSpeech =
+                currentLang === "te"
+                  ? "తాతయ్య కోసం మృదువైన భోజనం మెనూ. క్లాసిక్ వెజ్ తాలి, పెరుగు అన్నం మరియు ఖిచ్డీ అందుబాటులో ఉన్నాయి."
+                  : currentLang === "hi"
+                  ? "दादाजी के लिए नरम भोजन मेनू। वेज थाली, दही चावल और खिचड़ी उपलब्ध हैं।"
+                  : "Comfort meals for Dadaji: Veg Thali, Curd Rice, and Khichdi available.";
+              onToggleSpeech?.(mealsSpeech, "home-meals-intro");
+            }}
+            aria-label="Listen to meal options"
+            className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+              isSpeaking && speakingKey === "home-meals-intro"
+                ? "bg-secondary text-on-secondary ring-2 ring-secondary animate-pulse"
+                : "bg-surface-container text-primary hover:bg-surface-container-high"
+            }`}
+          >
+            <span className="material-symbols-outlined text-xl material-symbols-filled">
+              {isSpeaking && speakingKey === "home-meals-intro" ? "stop" : "volume_up"}
+            </span>
+          </button>
+          <div className="w-10 h-10 rounded-full bg-secondary-container text-on-secondary flex items-center justify-center group-hover:scale-105 transition-transform">
+            <span className="material-symbols-outlined text-2xl font-bold">
+              chevron_right
+            </span>
+          </div>
+        </div>
       </section>
 
       {/* Quick Action Cards for Saved Places with Dedicated Speaker Buttons */}

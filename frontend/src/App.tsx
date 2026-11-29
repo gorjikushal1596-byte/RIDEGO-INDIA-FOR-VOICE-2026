@@ -38,6 +38,7 @@ import { AccountView } from "./components/AccountView";
 import { RideConfirmView } from "./components/RideConfirmView";
 import { RideSelectView } from "./components/RideSelectView";
 import { LiveTripTrackerView } from "./components/LiveTripTrackerView";
+import { MealSelectView } from "./components/MealSelectView";
 
 const STORAGE_KEYS = {
   lang: "ridego_language",
@@ -154,6 +155,7 @@ export default function App() {
   );
   const [activeRide, setActiveRide] = useState<ActiveRide | null>(null);
   const [showLiveTracker, setShowLiveTracker] = useState(false);
+  const [showMealSelection, setShowMealSelection] = useState(false);
 
   const wavRecorderRef = useRef<WavAudioRecorder | null>(null);
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
@@ -411,6 +413,7 @@ export default function App() {
       handleToggleSpeech(intentData.spokenReply, "assistant-reply");
 
       if (intentData.intent === "book_ride" && intentData.destinationName) {
+        setShowMealSelection(false);
         setPendingDraft(buildDraftFromVoice(cleaned, intentData));
         setBookingStep("confirm-destination");
       } else if (
@@ -419,7 +422,12 @@ export default function App() {
       ) {
         setPendingDraft(null);
         setShowLiveTracker(false);
+        setShowMealSelection(false);
         setActiveTab("emergency-assistance");
+      } else if (intentData.intent === "order_meal") {
+        setPendingDraft(null);
+        setShowLiveTracker(false);
+        setShowMealSelection(true);
       }
     } catch (err) {
       const message =
@@ -587,6 +595,50 @@ export default function App() {
     setUserSpokenText(spoken);
     setLiveCaption(`“${spoken}”`);
 
+    if (showMealSelection) {
+      const lower = spoken.toLowerCase();
+      const isThali =
+        lower.includes("thali") ||
+        spoken.includes("తాలి") ||
+        spoken.includes("थाली");
+      const isCurdRice =
+        lower.includes("curd") ||
+        lower.includes("rice") ||
+        spoken.includes("పెరుగు") ||
+        spoken.includes("అన్నం") ||
+        spoken.includes("दही") ||
+        spoken.includes("चावल");
+      const isKhichdi =
+        lower.includes("khichdi") ||
+        lower.includes("moong") ||
+        spoken.includes("ఖిచ్డీ") ||
+        spoken.includes("పప్పు") ||
+        spoken.includes("खिचड़ी") ||
+        spoken.includes("मूँग");
+
+      if (isThali || isCurdRice || isKhichdi) {
+        const dishName = isThali
+          ? (language === "te" ? "క్లాసిక్ వెజ్ తాలి" : language === "hi" ? "क्लासिक वेज थाली" : "Classic Veg Thali")
+          : isCurdRice
+          ? (language === "te" ? "ఇంటి శైలి పెరుగు అన్నం" : language === "hi" ? "घर जैसा दही चावल" : "Home-Style Curd Rice")
+          : (language === "te" ? "పెసరపప్పు ఖిచ్డీ" : language === "hi" ? "मूँग दाल खिचड़ी" : "Moong Dal Khichdi");
+        const price = isThali ? 140 : isCurdRice ? 90 : 110;
+        const eta = isThali ? 25 : 20;
+
+        const confirmMsg =
+          language === "te"
+            ? `${dishName} ఆర్డర్ చేయబడింది! ధర ${price} రూపాయలు. ${eta} నిమిషాల్లో వేడిగా వస్తుంది.`
+            : language === "hi"
+            ? `${dishName} का ऑर्डर हो गया! कीमत ${price} रुपये है। ${eta} मिनट में गरमा-गरम पहुँचेगा।`
+            : `Order confirmed for ${dishName}! Total is ${price} rupees. Delivery in about ${eta} minutes.`;
+
+        setLiveCaption(`“${confirmMsg}”`);
+        handleToggleSpeech(confirmMsg, "meal-ordered-voice");
+        setIsProcessingVoice(false);
+        return;
+      }
+    }
+
     // Process spoken response based on current view mode
     if (mode === "confirm" && pendingDraft) {
       const lower = spoken.toLowerCase();
@@ -689,6 +741,12 @@ export default function App() {
   };
 
   const handleSpeakTabAction = () => {
+    // If currently viewing meal selection, mic button records dish choice
+    if (showMealSelection) {
+      handleToggleListening("normal");
+      return;
+    }
+
     const currentMode =
       bookingStep === "confirm-destination" && pendingDraft
         ? "confirm"
@@ -700,10 +758,16 @@ export default function App() {
     if (
       activeTab === "saved-trips" ||
       activeTab === "senior-profile" ||
-      activeTab === "emergency-assistance"
+      activeTab === "emergency-assistance" ||
+      activeTab === "voice-assistant-active"
     ) {
-      setActiveTab("home");
+      setActiveTab("travel-home");
     }
+
+    // Scroll smoothly to top so waveform and spoken captions are immediately in focus
+    try {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {}
 
     // Toggle voice listening: Tap 1 starts recording, Tap 2 finishes and processes
     handleToggleListening(currentMode);
@@ -998,6 +1062,25 @@ export default function App() {
     );
   }
 
+  if (showMealSelection) {
+    return (
+      <MealSelectView
+        language={language}
+        copy={copy}
+        isListening={isListening}
+        onLanguageChange={handleLanguageChange}
+        onBack={() => {
+          stopListeningImmediately();
+          setShowMealSelection(false);
+        }}
+        onToggleListening={() => handleToggleListening("normal")}
+        onToggleSpeech={handleToggleSpeech}
+        isSpeaking={isSpeaking}
+        speakingKey={speakingKey}
+      />
+    );
+  }
+
   return (
     <div className="bg-surface text-on-surface min-h-screen flex flex-col">
       <TopBar
@@ -1062,6 +1145,7 @@ export default function App() {
               handleToggleSpeech(statusSpeech, "active-ride-status");
             }}
             onOpenTracker={() => setShowLiveTracker(true)}
+            onOpenMeals={() => setShowMealSelection(true)}
             onToggleSpeech={handleToggleSpeech}
             isSpeaking={isSpeaking}
             speakingKey={speakingKey}

@@ -76,6 +76,7 @@ export function BottomNav({
           )}
           <button
             type="button"
+            id="bottom-nav-speak-btn"
             onClick={onSpeakAction}
             aria-label={
               isListening
@@ -87,7 +88,7 @@ export function BottomNav({
                 : copy.navSpeak
             }
             aria-pressed={isListening}
-            className={`relative flex flex-col items-center justify-center w-20 h-20 rounded-full text-on-secondary shadow-[0_4px_14px_rgba(224,41,40,0.4)] focus-visible:outline-2 focus-visible:outline-primary transition-all active:scale-95 ${
+            className={`relative flex flex-col items-center justify-center w-20 h-20 rounded-full text-on-secondary shadow-[0_4px_14px_rgba(224,41,40,0.4)] focus-visible:outline-2 focus-visible:outline-primary transition-all active:scale-95 cursor-pointer ${
               isListening
                 ? "bg-secondary ring-4 ring-secondary-fixed-dim animate-pulse"
                 : "bg-secondary-container hover:bg-secondary"
@@ -98,8 +99,17 @@ export function BottomNav({
             </span>
           </button>
           <span
-            className={`mt-1 text-[18px] leading-[26px] tracking-[0.02em] font-bold whitespace-nowrap transition-colors ${
-              isListening ? "text-secondary font-extrabold" : "text-on-surface"
+            onClick={onSpeakAction}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSpeakAction();
+              }
+            }}
+            className={`mt-1 text-[18px] leading-[26px] tracking-[0.02em] font-bold whitespace-nowrap transition-colors cursor-pointer select-none ${
+              isListening ? "text-secondary font-extrabold" : "text-on-surface hover:text-primary"
             }`}
           >
             {isListening

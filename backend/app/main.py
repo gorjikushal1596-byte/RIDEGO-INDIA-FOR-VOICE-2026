@@ -1304,7 +1304,30 @@ def voice_intent(request: VoiceIntentRequest) -> VoiceIntentResponse:
             spokenReply=spoken,
         )
 
-    # 3. Check for saved places matches
+    # 3. Meal and lunch ordering detection for senior comfort
+    meal_patterns = [
+        re.compile(r"\b(meal|food|lunch|dinner|breakfast|thali|curd\s*rice|khichdi|hungry|eat|order\s*food|order\s*lunch)\b", re.I),
+        re.compile(r"(खाना|भोजन|थाली|दही\s*चावल|खिचड़ी|भूख|लंच)", re.I),
+        re.compile(r"(భోజనం|ఆహారం|తాలి|పెరుగు\s*అన్నం|ఖిచ్డీ|ఆకలి|లంచ్)", re.I),
+    ]
+    if any(p.search(raw) for p in meal_patterns):
+        spoken = {
+            "en": "Opening meal selection for Dadaji. Choose Classic Veg Thali, Curd Rice, or Moong Dal Khichdi.",
+            "hi": "दादाजी के लिए हल्का और सुपाच्य भोजन मेनू खोल रहे हैं। वेज थाली, दही चावल या खिचड़ी चुनें।",
+            "te": "తాతయ్య కోసం మృదువైన మరియు తేలికైన భోజనం మెనూ తెరుస్తున్నాం. వెజ్ తాలి, పెరుగు అన్నం లేదా ఖిచ్డీ ఎంచుకోండి.",
+        }.get(lang, "Opening meal selection for Dadaji.")
+        return VoiceIntentResponse(
+            intent="order_meal",
+            destinationName="Meal Selection",
+            destinationAddress="Annapurna Hotel / Shanti Tiffin Center",
+            vehicleType="Delivery",
+            estimatedFareInr=140,
+            etaMinutes=25,
+            contactTarget="Dadaji Meals",
+            spokenReply=spoken,
+        )
+
+    # 4. Check for saved places matches
     dest_name = ""
     dest_address = ""
     if request.savedPlaces:
