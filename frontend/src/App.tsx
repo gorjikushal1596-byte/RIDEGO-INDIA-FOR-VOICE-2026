@@ -176,6 +176,7 @@ export default function App() {
   const recognitionRef = useRef<SpeechRecognitionInstanceLike | null>(null);
   const browserTranscriptRef = useRef<string>("");
   const silenceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const micIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const copy = TRANSLATIONS[language];
 
@@ -561,8 +562,8 @@ export default function App() {
 
   /**
    * Start Listening & Recording:
-   * - Uses Web Audio API (WavAudioRecorder) so it works 100% locally in Brave / Chrome without cloud blocks.
-   * - Simultaneously initializes Web Speech API if supported.
+   * - Prioritizes native browser Web Speech API for zero-latency, high-accuracy transcription in Indian languages without audio hardware lock.
+   * - Falls back seamlessly to local WavAudioRecorder + /api/audio-transcribe when browser shields or network block Google speech servers.
    */
   const startListening = async (
     mode: "normal" | "confirm" | "select" = "normal"
@@ -578,33 +579,22 @@ export default function App() {
       silenceTimerRef.current = null;
     }
 
+    if (micIntervalRef.current) {
+      clearInterval(micIntervalRef.current);
+      micIntervalRef.current = null;
+    }
+
     // Silence any ongoing speech so it doesn't get picked up by mic
     stopSpeaking();
 
     // 1. Play immediate gentle start chime so user knows recording has started
     playChime("start");
 
-    // 2. Start browser audio recorder
-    try {
-      if (!wavRecorderRef.current) {
-        wavRecorderRef.current = new WavAudioRecorder();
-      }
-      const ok = await wavRecorderRef.current.start((lvl) => setMicLevel(lvl));
-      if (!ok) {
-        setVoiceError(
-          language === "te"
-            ? "మైక్రోఫోన్ అనుమతి ఇవ్వండి లేదా క్రింది ఆప్షన్లను ఎంచుకోండి."
-            : language === "hi"
-            ? "कृपया माइक्रोफ़ोन की अनुमति दें या नीचे दिए विकल्प चुनें।"
-            : "Please allow microphone permission or choose a quick option below."
-        );
-        return;
-      }
-    } catch {
-      // Ignore
-    }
+    // 2. Start dynamic animated waveform indicator
+    micIntervalRef.current = setInterval(() => {
+      setMicLevel(0.25 + Math.random() * 0.45);
+    }, 150);
 
-    setIsListening(true);
     setLiveCaption(
       language === "te"
         ? "“మాట్లాడండి, మీ వాయిస్ రికార్డ్ అవుతోంది... (ఆపడానికి మైక్ మళ్ళీ నొక్కండి)”"
@@ -613,10 +603,15 @@ export default function App() {
         : "“Listening... Please speak now (Tap mic again to finish)”"
     );
 
-    // 3. Also start Web Speech API if supported for real-time live captions
-    try {
-      const recognition = createSpeechRecognition(language);
-      if (recognition) {
+    // 3. Prioritize Web Speech API if supported (works in Chrome, Edge, Safari, Android)
+    const recognition = createSpeechRecognition(language);
+    if (recognition) {
+      try {
+        recognition.onstart = () => {
+          setIsListening(true);
+          setVoiceError(null);
+        };
+
         recognition.onresult = (event) => {
           let finalStr = "";
           let interimStr = "";
@@ -644,9 +639,25 @@ export default function App() {
           }
         };
 
-        recognition.onerror = () => {
-          // If browser throws network error (like Brave Shields), we ignore it
-          // because our WavAudioRecorder captures audio directly for backend transcription!
+        recognition.onerror = (event: { error?: string }) => {
+          const err = event?.error;
+          console.warn("Speech recognition error:", err);
+          if (err === "not-allowed" || err === "permission-denied") {
+            setVoiceError(
+              language === "te"
+                ? "దయచేసి బ్రౌజర్ సెట్టింగ్స్‌లో మైక్రోఫోన్ అనుమతిని ఆన్ చేయండి."
+                : language === "hi"
+                ? "कृपया ब्राउज़र सेटिंग्स में माइक्रोफ़ोन की अनुमति दें।"
+                : "Please allow microphone permission in your browser to speak."
+            );
+            stopListeningImmediately();
+          } else if (err === "network" || err === "audio-capture") {
+            // If Google speech websocket is blocked (e.g. Brave Shields), fallback to local WavAudioRecorder
+            if (!wavRecorderRef.current) {
+              wavRecorderRef.current = new WavAudioRecorder();
+            }
+            void wavRecorderRef.current.start((lvl) => setMicLevel(lvl));
+          }
         };
 
         recognition.onend = () => {
@@ -663,9 +674,37 @@ export default function App() {
 
         recognitionRef.current = recognition;
         recognition.start();
+        setIsListening(true);
+        return;
+      } catch (err) {
+        console.warn("Native Web Speech initialization failed, falling back to WavAudioRecorder:", err);
       }
+    }
+
+    // 4. Fallback for browsers without Web Speech API (Firefox) or direct failure
+    try {
+      if (!wavRecorderRef.current) {
+        wavRecorderRef.current = new WavAudioRecorder();
+      }
+      const ok = await wavRecorderRef.current.start((lvl) => setMicLevel(lvl));
+      if (!ok) {
+        if (micIntervalRef.current) {
+          clearInterval(micIntervalRef.current);
+          micIntervalRef.current = null;
+        }
+        setMicLevel(0);
+        setVoiceError(
+          language === "te"
+            ? "మైక్రోఫోన్ అనుమతి ఇవ్వండి లేదా క్రింది ఆప్షన్లను ఎంచుకోండి."
+            : language === "hi"
+            ? "कृपया माइक्रोफ़ोन की अनुमति दें या नीचे दिए विकल्प चुनें।"
+            : "Please allow microphone permission or choose a quick option below."
+        );
+        return;
+      }
+      setIsListening(true);
     } catch {
-      // Fallback is handled by WavAudioRecorder
+      // Ignore
     }
   };
 
@@ -681,6 +720,10 @@ export default function App() {
     if (silenceTimerRef.current) {
       clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = null;
+    }
+    if (micIntervalRef.current) {
+      clearInterval(micIntervalRef.current);
+      micIntervalRef.current = null;
     }
 
     setIsListening(false);
@@ -1050,6 +1093,10 @@ export default function App() {
       clearTimeout(silenceTimerRef.current);
       silenceTimerRef.current = null;
     }
+    if (micIntervalRef.current) {
+      clearInterval(micIntervalRef.current);
+      micIntervalRef.current = null;
+    }
     if (recognitionRef.current) {
       try {
         recognitionRef.current.stop();
@@ -1060,6 +1107,7 @@ export default function App() {
       wavRecorderRef.current.stop();
     }
     playChime("stop");
+    setMicLevel(0);
     setIsListening(false);
     setIsProcessingVoice(false);
   };

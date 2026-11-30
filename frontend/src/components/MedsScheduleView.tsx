@@ -20,11 +20,11 @@ export interface MedsScheduleViewProps {
 export function MedsScheduleView({
   language,
   copy: _copy,
-  isListening: _isListening,
+  isListening,
   onLanguageChange,
   onBack,
   onSelectRefill,
-  onToggleListening: _onToggleListening,
+  onToggleListening,
   onToggleSpeech,
   isSpeaking = false,
   speakingKey = null,
@@ -178,8 +178,8 @@ export function MedsScheduleView({
         </div>
       </header>
 
-      {/* Main Content Area - Clean pb-16 clearance, no overlapping bottom nav */}
-      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 pb-16 space-y-4">
+      {/* Main Content Area - Clean pb-28 clearance with bottom voice dock */}
+      <main className="flex-1 w-full max-w-xl mx-auto px-4 pt-24 pb-28 space-y-4">
         {/* Voice Active Heard Caption Card */}
         <section
           aria-live="polite"
@@ -470,6 +470,69 @@ export function MedsScheduleView({
             </p>
           </div>
         </aside>
+
+        {/* Bottom Senior-Friendly Big Mic Voice Dock */}
+        <section
+          className="w-full bg-surface-container-low rounded-xl p-5 shadow-[0_4px_0_0_#002115] text-center flex flex-col items-center gap-4 mt-2"
+          style={{ border: "2px solid #002115" }}
+        >
+          <div className="flex items-center justify-center gap-2 px-4 py-2 bg-[#97f5cc]/40 rounded-full border border-[#004532]/20">
+            <span className="material-symbols-outlined text-[20px] text-[#004532]">
+              south
+            </span>
+            <span className="text-[15px] font-bold text-on-surface">
+              {language === "te"
+                ? "“బీపీ మందులు” లేదా “షుగర్ మందులు” అని చెప్పండి"
+                : language === "hi"
+                ? "“बीपी दवा” या “शुगर दवा” बोलें"
+                : "Say “Refill BP Meds” or “Refill Sugar Meds”"}
+            </span>
+          </div>
+
+          <div className="relative flex items-center justify-center my-1">
+            {isListening && (
+              <div className="absolute w-28 h-28 rounded-full bg-[#004532]/20 animate-ping" />
+            )}
+            <button
+              type="button"
+              onClick={onToggleListening}
+              aria-label={isListening ? "Stop listening" : "Tap to speak your medicine refill"}
+              className={`w-24 h-24 rounded-full flex items-center justify-center text-white transition-transform duration-200 active:scale-95 shadow-md cursor-pointer z-10 ${
+                isListening
+                  ? "bg-[#ba1a1a] ring-4 ring-red-300 animate-pulse"
+                  : "bg-[#004532] hover:bg-[#065f46]"
+              }`}
+              style={{ border: "2px solid #002115" }}
+            >
+              <span className="material-symbols-outlined text-[42px] material-symbols-filled">
+                {isListening ? "stop" : "mic"}
+              </span>
+            </button>
+          </div>
+
+          <div className="flex flex-col gap-0.5">
+            <p className="text-[20px] text-on-surface font-extrabold tracking-tight uppercase">
+              {isListening
+                ? language === "te"
+                  ? "● వింటున్నాం... చెప్పండి"
+                  : language === "hi"
+                  ? "● सुन रहे हैं... बोलें"
+                  : "● Listening... Speak Now"
+                : language === "te"
+                ? "మందుల పేరు చెప్పండి"
+                : language === "hi"
+                ? "दवा का नाम बोलें"
+                : "SAY YOUR MEDICINE"}
+            </p>
+            <p className="text-[16px] text-on-surface-variant font-bold">
+              {language === "te"
+                ? "ఉదాహరణకు: “బీపీ మందులు రీఫిల్ చేయండి”"
+                : language === "hi"
+                ? "जैसे: “बीपी की दवा रीफ़िल करो”"
+                : "e.g., “Refill BP Meds” or “Metformin”"}
+            </p>
+          </div>
+        </section>
       </main>
     </div>
   );
